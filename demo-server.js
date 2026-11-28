@@ -253,6 +253,8 @@ function tool(k,v){if(!DB.save)return;var d=clone(DB.save);d.s1=d.s1||{};
   else if(k==='xp')addXp(d,500);
   else if(k==='pub'){OFFT[v]=!OFFT[v];if(v==='large')OFFT.large=false;try{localStorage.setItem('ecaille-demo-off',JSON.stringify(OFFT))}catch(e){}
     if(OFFT[v]&&d.s1.un){d.s1.un[v]=0;d.s1.q=(d.s1.q||[]).filter(function(q){return q!==v&&q!=='w:'+v})}}
+  else if(k==='all'){d.xp=Math.max(N(d,'xp'),xpFor(100));d.lvR=100;d.col=d.col||{};OFFT={};try{localStorage.removeItem('ecaille-demo-off')}catch(e){}
+    CARDS.forEach(function(c){if(c.set.indexOf('off_')!==0&&!N(d.col,String(c.id)))d.col[String(c.id)]=1});d=norm(fresh(d));d.s1.q=[];albums(d,100)}
   else if(k==='intro'){d.s1.intro=0}
   else if(k==='unl'){var u=unl(d).filter(function(z){return z!=='large'});d.s1.q=(d.s1.q||[]).concat([u.length?u[u.length-1]:'douce'])}
   else if(k==='fd'){d.s1.founder=N(d.s1,'founder')?0:1}
@@ -262,14 +264,14 @@ function reset(){if(!confirm('Tout remettre à zéro ?'))return;DB={save:null,re
 function esc(x){return String(x).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
 function html(){var s1=(DB.save&&DB.save.s1)||{};
   return '<h4>Panneau d’essai</h4><p>Version d’essai : rien de tout ça n’existe dans le vrai jeu.</p>'+
-  '<div class="rw">'+[1,9,10,19,20,25,30,40,50,55,60,65,75,95,100].map(function(l){return '<button data-d="lv:'+l+'">Niv. '+l+'</button>'}).join('')+'</div><div class="sep"></div>'+
+  '<div class="rw"><button data-d="all" class="on">Débloquer toutes les cartes (niv. 100)</button></div><div class="sep"></div>'+'<div class="rw">'+[1,9,10,19,20,25,30,40,50,55,60,65,75,95,100].map(function(l){return '<button data-d="lv:'+l+'">Niv. '+l+'</button>'}).join('')+'</div><div class="sep"></div>'+
   '<div class="rw"><button data-d="p">+500 perles</button><button data-d="b">+5 boosters offerts</button><button data-d="xp">+500 XP</button></div><div class="sep"></div>'+
   '<p>Territoires publiés (activer / désactiver). Désactiver le remet à « Bientôt disponible ».</p><div class="rw">'+
   TERR.map(function(t){return '<button data-d="pub:'+t[0]+'" class="'+(PUBD(t[0])?'on':'')+'">'+esc(t[1])+'</button>'}).join('')+'</div><div class="sep"></div>'+
   '<div class="rw"><button data-d="intro">Revoir l’intro</button><button data-d="unl">Rejouer un déblocage</button><button data-d="fd" class="'+(N(s1,'founder')?'on':'')+'">Titre fondateur</button><button data-d="rs">Tout remettre à zéro</button></div>'}
 function panel(){
   var css=document.createElement('style');
-  css.textContent='#s1d-b{position:fixed;left:12px;bottom:84px;z-index:2147483600;font:800 12px/1 system-ui,sans-serif;letter-spacing:.04em;background:#1a0d14;color:#ff6b81;border:1px solid #ff4d6d;border-radius:14px;padding:8px 12px;min-height:30px;cursor:pointer}#s1d{display:none;position:fixed;left:12px;bottom:124px;z-index:2147483600;width:min(370px,calc(100vw - 24px));max-height:calc(100vh - 150px);overflow:auto;background:#0d1626;color:#fff;border:1px solid #ff4d6d;border-radius:14px;padding:14px;font:500 13px/1.4 system-ui,sans-serif;box-shadow:0 10px 30px rgba(0,0,0,.55)}#s1d.on{display:block}#s1d h4{margin:0 0 4px;color:#ff6b81;font-size:15px}#s1d p{margin:0 0 10px;opacity:.85;font-size:12px}#s1d .rw{display:flex;flex-wrap:wrap;gap:6px}#s1d .sep{height:1px;background:rgba(255,255,255,.12);margin:12px 0}#s1d button{min-height:34px;padding:0 10px;border-radius:9px;border:1px solid rgba(255,255,255,.2);background:#16223a;color:#fff;font:700 12px system-ui,sans-serif;cursor:pointer}#s1d button.on{background:#ffb020;color:#111;border-color:#ffb020}';
+  css.textContent='#s1d-b{position:fixed;left:12px;bottom:84px;z-index:2147483647;font:800 12px/1 system-ui,sans-serif;letter-spacing:.04em;background:#1a0d14;color:#ff6b81;border:1px solid #ff4d6d;border-radius:14px;padding:8px 12px;min-height:30px;cursor:pointer}#s1d{display:none;position:fixed;left:12px;bottom:124px;z-index:2147483647;width:min(370px,calc(100vw - 24px));max-height:calc(100vh - 150px);overflow:auto;background:#0d1626;color:#fff;border:1px solid #ff4d6d;border-radius:14px;padding:14px;font:500 13px/1.4 system-ui,sans-serif;box-shadow:0 10px 30px rgba(0,0,0,.55)}#s1d.on{display:block}#s1d h4{margin:0 0 4px;color:#ff6b81;font-size:15px}#s1d p{margin:0 0 10px;opacity:.85;font-size:12px}#s1d .rw{display:flex;flex-wrap:wrap;gap:6px}#s1d .sep{height:1px;background:rgba(255,255,255,.12);margin:12px 0}#s1d button{min-height:34px;padding:0 10px;border-radius:9px;border:1px solid rgba(255,255,255,.2);background:#16223a;color:#fff;font:700 12px system-ui,sans-serif;cursor:pointer}#s1d button.on{background:#ffb020;color:#111;border-color:#ffb020}';
   document.head.appendChild(css);
   var b=document.createElement('button');b.id='s1d-b';b.type='button';b.textContent='ESSAI';
   var d=document.createElement('div');d.id='s1d';
