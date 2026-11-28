@@ -2451,7 +2451,11 @@ function show(on){box().classList.toggle('on',!!on);document.body.classList.togg
 function msg(t,ok){var e=$('a-err');if(e){e.textContent=t||'';e.className='ae'+(ok?' ok':'')}}
 function render(){
   var d=box(),h='<div class="ac"><div class="ah"><div class="al">ÉCAILLE</div><div class="as">Le jeu de cartes des océans</div></div>';
-  if(view==='pseudo'){
+  if(view==='forgot'){
+    h+='<div class="as" style="text-align:center;margin-bottom:6px;font-size:15px;color:#fff">Mot de passe oublié</div><form id="a-f" novalidate><label for="a-em">E-mail de ton compte</label><input id="a-em" type="email" inputmode="email" autocomplete="email" autocapitalize="none" placeholder="toi@exemple.com"><button class="ab" id="a-go" type="submit">Recevoir un lien</button><div class="ae" id="a-err" role="alert"></div></form><button class="alo" id="a-back" type="button">Retour à la connexion</button>';
+  }else if(view==='reset'){
+    h+='<div class="as" style="text-align:center;margin-bottom:6px;font-size:15px;color:#fff">Choisis un nouveau mot de passe</div><form id="a-f" novalidate><label for="a-pw">Nouveau mot de passe</label><input id="a-pw" type="password" autocomplete="new-password" placeholder="8 caractères minimum"><button class="ab" id="a-go" type="submit">Enregistrer</button><div class="ae" id="a-err" role="alert"></div></form>';
+  }else if(view==='pseudo'){
     h+='<div class="as" style="text-align:center;margin-bottom:6px;font-size:15px;color:#fff">Choisis ton pseudo</div><form id="a-f" novalidate><label for="a-ps">Pseudo</label><input id="a-ps" autocomplete="username" autocapitalize="none" maxlength="16" placeholder="ex. PecheurDu972"><div class="ah2" id="a-psh">3 à 16 caractères : lettres, chiffres, _</div>'+
       (invReq?'<label for="a-inv">Code d’invitation</label><input id="a-inv" autocapitalize="characters" autocomplete="off" placeholder="Code reçu de Mathieu" value="'+savedInv().replace(/[^A-Z0-9]/g,'')+'">':'')+
       '<button class="ab" id="a-go" type="submit">Entrer dans Écaille</button><div class="ae" id="a-err" role="alert"></div></form><button class="alo" id="a-out" type="button">Changer de compte</button>';
@@ -2461,13 +2465,15 @@ function render(){
       '<form id="a-f" novalidate><label for="a-em">E-mail</label><input id="a-em" type="email" inputmode="email" autocomplete="email" autocapitalize="none" placeholder="toi@exemple.com">'+
       '<label for="a-pw">Mot de passe</label><input id="a-pw" type="password" autocomplete="'+(su?'new-password':'current-password')+'" placeholder="'+(su?'8 caractères minimum':'Ton mot de passe')+'">'+
       '<button class="ab" id="a-go" type="submit">'+(su?'Créer mon compte':'Se connecter')+'</button><div class="ae" id="a-err" role="alert"></div></form>'+
-      (su?'<div class="an">Tu choisiras ton pseudo à l’étape suivante.</div>':'');
+      (su?'<div class="an">Tu choisiras ton pseudo à l’étape suivante.</div>':'<button class="alo" id="a-fg" type="button">Mot de passe oublié ?</button>');
   }
   h+='<div class="an" style="margin-top:14px;font-size:12.5px;opacity:.8">'+(su?'En créant un compte, tu acceptes les <a href="legal.html#cgu" target="_blank" style="color:#7fbaff">conditions d’utilisation</a>. ':'')+'<a href="legal.html#mentions" target="_blank" style="color:#7fbaff">Mentions légales</a> · <a href="legal.html#confidentialite" target="_blank" style="color:#7fbaff">Confidentialité</a></div>';
   d.innerHTML=h+'</div>';
   var f=$('a-f');f.addEventListener('submit',function(e){e.preventDefault();submit()});
   d.querySelectorAll('.at button').forEach(function(b){b.onclick=function(){view=b.dataset.v;render()}});
   if($('a-out'))$('a-out').onclick=function(){logout()};
+  if($('a-fg'))$('a-fg').onclick=function(){view='forgot';render()};
+  if($('a-back'))$('a-back').onclick=function(){view='login';render()};
   if($('a-ps')){var t;$('a-ps').addEventListener('input',function(){clearTimeout(t);var v=this.value.trim(),h=$('a-psh');
     if(!v){h.className='ah2';h.textContent='3 à 16 caractères : lettres, chiffres, _';return}
     if(!/^[A-Za-z0-9_]{3,16}$/.test(v)){h.className='ah2 ko';h.textContent='3 à 16 caractères : lettres, chiffres, _ uniquement';return}
@@ -2479,6 +2485,16 @@ function lock(on){busy=on;var b=$('a-go');if(b)b.disabled=on}
 function submit(){
   if(busy)return;
   if(view==='pseudo')return doPseudo();
+  if(view==='forgot'){var fe=($('a-em').value||'').trim();if(!/^\S+@\S+\.\S+$/.test(fe))return msg('Adresse e-mail invalide.');
+    msg('');lock(true);
+    return api('/auth/v1/recover?redirect_to='+encodeURIComponent(location.origin+'/'),{b:{email:fe}}).then(function(r){lock(false);
+      if(!r.ok&&r.s===429)return msg(ERR.over_email_send_rate_limit);
+      msg('Si un compte existe avec cet e-mail, tu vas recevoir un lien pour changer ton mot de passe. Pense à regarder dans les spams.',true)})}
+  if(view==='reset'){var np=$('a-pw').value||'';if(np.length<8)return msg('Mot de passe : 8 caractères minimum.');
+    msg('');lock(true);
+    return api('/auth/v1/user',{m:'PUT',tok:sess&&sess.access_token,b:{password:np}}).then(function(r){lock(false);
+      if(!r.ok)return msg(r.s===401?'Lien expiré. Redemande un lien depuis « Mot de passe oublié ? ».':emsg(r));
+      msg('Mot de passe changé !',true);setTimeout(boot,900)})}
   var em=($('a-em').value||'').trim(),pw=$('a-pw').value||'';
   if(!/^\S+@\S+\.\S+$/.test(em))return msg('Adresse e-mail invalide.');
   if(view==='signup'&&pw.length<8)return msg('Mot de passe : 8 caractères minimum.');
@@ -2525,6 +2541,8 @@ function wrap(){
 }
 wrap();
 if(local||!CFG.key){return}
+var rec=null;try{var hp=new URLSearchParams((location.hash||'').replace(/^#/,''));if(hp.get('type')==='recovery'&&hp.get('access_token'))rec={access_token:hp.get('access_token'),refresh_token:hp.get('refresh_token'),expires_in:+hp.get('expires_in')||3600};else if(hp.get('error_code'))rec={err:1};if(rec)history.replaceState(null,'',location.pathname+location.search)}catch(e){}
+if(rec&&rec.access_token&&setSess(rec)){view='reset';show(true);render();return}
 sess=rd();
 if(!sess){view=savedInv()?'signup':'login';show(true);render()}else{show(true);box().innerHTML='<div class="ac"><div class="ah"><div class="al">ÉCAILLE</div><div class="as">Connexion…</div></div></div>';boot()}
 })();
