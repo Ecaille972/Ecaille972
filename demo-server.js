@@ -17,6 +17,9 @@ var OFFT={};try{OFFT=JSON.parse(localStorage.getItem('ecaille-demo-off')||'{}')|
 function PUBD(id){return !OFFT[id]}
 var WAVES=[['large',55],['douce',60],['recif',65],['requins',75],['abysses',95]];
 var PACK_PRICE=180;
+// Chances par place dans le booster : [Commune, Rare, Épique, Légendaire] en %
+var SLOTS=[[96,4,0,0],[92,8,0,0],[85,15,0,0],[60,35,5,0],[0,80,18,2]];
+var SELL={C:4,R:15,E:65,L:200};
 var OFFERS=[{price:540,bonus:0,boosters:3},{price:900,bonus:90,boosters:5},{price:1530,bonus:270,boosters:10}];
 var DQ=[[0,'o',3,0,1],[0,'r',1,30,0],[0,'n',5,40,0],[0,'s',1,20,0],[1,'o',2,25,0],[1,'n',3,30,0],[1,'d',2,25,0],[1,'r',2,0,1],[2,'o',4,0,1],[2,'n',6,50,0],[2,'s',2,30,0],[2,'d',3,30,0],[3,'o',3,35,0],[3,'r',1,35,0],[3,'n',4,0,1],[3,'d',2,25,0],[4,'o',5,0,1],[4,'r',2,55,0],[4,'s',1,20,0],[4,'n',5,40,0],[5,'o',4,35,0],[5,'r',3,0,1],[5,'n',6,60,0],[5,'s',3,40,0],[6,'o',5,50,0],[6,'n',8,70,0],[6,'d',4,40,0],[6,'r',2,0,1]]
   .map(function(q){return{day:q[0],kind:q[1],goal:q[2],pearls:q[3],boosters:q[4]}});
@@ -122,7 +125,7 @@ var RPC={
     for(i=0;i<5;i++)zl.push(Math.random()<.55||!others.length?th:rnd(others));
     while(zl.filter(function(z){return z===th}).length<3){k=zl.findIndex(function(z){return z!==th});if(k<0)break;zl[k]=th}
     var rord=['L','E','R','C'],cards=[],bonus=0;
-    zl.forEach(function(zone){var x=Math.random()*100,rr=x<87?'C':x<96.5?'R':x<99.5?'E':'L',c=null;
+    zl.forEach(function(zone,si){var w=SLOTS[si],x=Math.random()*100,rr=x<w[0]?'C':x<w[0]+w[1]?'R':x<w[0]+w[1]+w[2]?'E':'L',c=null;
       for(var j=rord.indexOf(rr);j<4&&!c;j++){var pool=CARDS.filter(function(c0){return c0.set===zone&&c0.r===rord[j]&&c0.min_l<=lv});if(pool.length)c=rnd(pool)}
       if(!c){var p2=CARDS.filter(function(c0){return c0.set===zone&&c0.min_l<=lv});if(p2.length)c=rnd(p2)}
       if(!c){var p3=CARDS.filter(function(c0){return c0.set===zone&&wave(c0,lv)});c=rnd(p3)}
@@ -137,7 +140,7 @@ var RPC={
     else return fail('not_found');return SAVE(d)},
   eco_sell:function(a){var d=cur(),ids=a.p_ids||[],n=0,v=0;if(!ids.length||ids.length>200)return fail('invalid_card');
     ids.filter(function(x,i){return ids.indexOf(x)===i}).forEach(function(id){var c=CARDS[id];if(!c)return;var dup=N(d.col,String(id))-1;
-      if(dup>0){n+=dup;v+=dup*({C:4,R:25,E:65,L:200}[c.r]);d.col[String(id)]=1}});
+      if(dup>0){n+=dup;v+=dup*SELL[c.r];d.col[String(id)]=1}});
     if(!n)return fail('not_a_duplicate');d.p=N(d,'p')+v;cnt(d,'s',n);return ext(SAVE(d),{sold:n,gain:v})},
   eco_claim:function(a){var d=cur(),dow=DOW(),key=a.p_key,q;
     if(a.p_kind==='d'){

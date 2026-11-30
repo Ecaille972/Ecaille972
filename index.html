@@ -1267,6 +1267,12 @@ body:not(.dev) #gift,body:not(.dev) #unlock,body:not(.dev) #reset,body:not(.dev)
 .pf-ach-tabs .chip{flex:0 0 auto}
 .pf-ach-list{margin-bottom:6px}
 </style>
+<style id="sd-sl-css">
+.sd-sl{width:100%;border-collapse:collapse;margin:6px 0 4px;font:600 13px system-ui,sans-serif}
+.sd-sl th,.sd-sl td{padding:5px 4px;text-align:right;border-bottom:1px solid rgba(255,255,255,.08)}
+.sd-sl thead th{text-align:right;font-size:12px}.sd-sl tbody th{text-align:left;opacity:.75;font-weight:700}
+.sd-sl td{font-variant-numeric:tabular-nums}.sd-sl tr.hit td,.sd-sl tr.hit th{color:#ffc61a}
+</style>
 </head>
 <body>
 <script>if(!/[?&]old(&|=|$)/.test(location.search))document.body.dataset.ui="new"</script>
@@ -1407,7 +1413,8 @@ const SETS=[
  {id:'douce',n:'Eaux douces',d:'Rivières, lacs et grands fleuves',pk:'linear-gradient(160deg,#5f9a4f,#27502f)'},
  {id:'crust',n:'Crustacés et mollusques',d:'Crabes, homards, coquillages et pieuvres les plus connus',pk:'linear-gradient(160deg,#e0803a,#7a2a14)'}
 ];
-const RAR={C:['Commun',4],R:['Rare',25],E:['Épique',65],L:['Légendaire',200]};
+const RAR={C:['Commun',4],R:['Rare',15],E:['Épique',65],L:['Légendaire',200]};
+const SLOTS=[[96,4,0,0],[92,8,0,0],[85,15,0,0],[60,35,5,0],[0,80,18,2]];
 const ODDS=[['C',87],['R',9.5],['E',3],['L',.5]], LAST=ODDS;
 // [zone, nom, nom scientifique, taille max en cm, habitat, rareté, forme, options, couleurs, anecdote]
 // [zone, français, anglais, scientifique, rareté, taille, poids, habitat, capacité 1, texte, capacité 2, texte, phrase]
@@ -1994,9 +2001,9 @@ function renderUBoosters(){
   $('u-daily').disabled=done;$('u-dlytxt').textContent=done?'Booster du jour déjà ouvert':'Ouvrir le booster gratuit';
   uiTick();
   $('u-side').innerHTML=`<div class="sd-top"><span class="sd-img" style="background-image:url(pack-${th}.webp)"></span><div><div class="sd-n" role="heading" aria-level="3">${THEMES[th]}</div><p class="sd-d">${set.d||''}</p></div></div>
-   <div class="sd-hr"></div><div class="sd-h">Chances d'obtention (par carte)</div>
-   ${ODDS.map(([r,w])=>`<div class="sd-r"><i class="dm" style="--c:${GEM[r]}"></i><span>${RAR[r][0]}</span><b>${pctF(w)}</b></div>`).join('')}
-   <p class="sd-note">5 cartes par booster, au moins 3 de cet univers. Une carte sur 30 sort en version nacrée. Certaines cartes ne se débloquent qu'à partir d'un certain niveau.</p>
+   <div class="sd-hr"></div><div class="sd-h">Chances d'obtention, carte par carte</div>
+   <table class="sd-sl"><thead><tr><th></th>${['C','R','E','L'].map(r=>`<th style="color:${GEM[r]}">${RAR[r][0]}</th>`).join('')}</tr></thead><tbody>${SLOTS.map((w,i)=>`<tr${i===4?' class="hit"':''}><th>${i+1}${i?'e':'re'}</th>${w.map(x=>`<td>${x?pctF(x):'–'}</td>`).join('')}</tr>`).join('')}</tbody></table>
+   <p class="sd-note">Les cartes se révèlent dans l'ordre : la 5e est toujours une Rare ou mieux. 5 cartes par booster, au moins 3 de cet univers. Une carte sur 30 sort en version nacrée. Certaines cartes ne se débloquent qu'à partir d'un certain niveau.</p>
    <button class="gold big" id="u-open" ${BT()<1?'disabled':''}><svg viewBox="0 0 24 24"><rect x="5" y="5" width="11" height="15" rx="2" transform="rotate(-8 10 12)"/><rect x="9" y="4" width="11" height="15" rx="2" transform="rotate(6 14 11)"/></svg>${S.b<1?'Stock vide':'Ouvrir · '+S.b+' en stock'}</button>
    <button class="ghostb" data-pack="${th}"><i class="pearl"></i>Acheter · ${priceOf(th)}</button>`;
   $('u-last').innerHTML=S.recent.map(([i,n])=>cardHTML(F[i],{force:1,nac:n})).join('');
@@ -2025,9 +2032,9 @@ function renderUProfil(){
 const TUTO=[
  [QIC.b,'BIENVENUE','Bienvenue sur Écaille !','Écaille est un jeu de cartes à collectionner : <b>150 espèces</b> à pêcher. Ton but : <b>les obtenir toutes</b>, compléter les albums et monter de niveau.'],
  [UIC.boosters,'ÉTAPE 1 · BOOSTERS','Ouvre des boosters','Un booster contient <b>5 cartes</b> tirées au hasard. Tu reçois <b>un booster gratuit chaque jour</b> sur la page Boosters. Choisis un univers (Eaux douces, Écaille, Abysses…) puis ouvre-le : les cartes se révèlent une par une.'],
- [QIC.r,'ÉTAPE 2 · RARETÉS','Des cartes plus ou moins rares','<ul><li><i class="dm" style="--c:#e9eef5"></i>Commun<em>85 %</em></li><li><i class="dm" style="--c:#3aa8ff"></i>Rare<em>10 %</em></li><li><i class="dm" style="--c:#c05cff"></i>Épique<em>4 %</em></li><li><i class="dm" style="--c:#ffb020"></i>Légendaire<em>1 %</em></li></ul><p style="margin:10px 0 0">Et une carte sur 30 sort en version <b>nacrée</b> ✦, encore plus belle.</p>'],
+ [QIC.r,'ÉTAPE 2 · RARETÉS','Des cartes plus ou moins rares','<ul><li><i class="dm" style="--c:#e9eef5"></i>Commun<em>surtout en 1re à 4e carte</em></li><li><i class="dm" style="--c:#3aa8ff"></i>Rare<em>la 5e carte au minimum</em></li><li><i class="dm" style="--c:#c05cff"></i>Épique<em>4e et 5e carte</em></li><li><i class="dm" style="--c:#ffb020"></i>Légendaire<em>5e carte, 2 %</em></li></ul><p style="margin:10px 0 0">Et une carte sur 30 sort en version <b>nacrée</b> ✦, encore plus belle.</p>'],
  [UIC.collection,'ÉTAPE 3 · COLLECTION','Ta collection','La page <b>Collection</b> montre toutes tes cartes. Filtre par univers ou par rareté, cherche un poisson, touche une carte pour voir sa fiche. Complète un album entier : tu gagnes <b>200 perles et 2 boosters</b>.'],
- [UIC.marche,'ÉTAPE 4 · MARCHÉ','Vends tes doublons','Une carte en double ne sert à rien ? Vends-la sur la page <b>Marché</b> contre des <b>perles</b> : Commun 5, Rare 30, Épique 80, Légendaire 250. Ta première carte de chaque espèce est toujours gardée.'],
+ [UIC.marche,'ÉTAPE 4 · MARCHÉ','Vends tes doublons','Une carte en double ne sert à rien ? Vends-la sur la page <b>Marché</b> contre des <b>perles</b> : Commun 4, Rare 15, Épique 65, Légendaire 200. Ta première carte de chaque espèce est toujours gardée.'],
  [UIC.marche,'ÉTAPE 5 · BOUTIQUE','Dépense tes perles','Dans la <b>Boutique</b> (bouton « + » à côté de tes perles), échange tes perles contre des boosters, à l\'unité ou en offres groupées.'],
  [UIC.defis,'ÉTAPE 6 · DÉFIS','Défis du jour et niveaux','Chaque jour, <b>4 défis</b> te rapportent des perles, des boosters et de l\'expérience (XP). Plus tu gagnes d\'XP, plus ton <b>niveau</b> monte. À chaque nouveau <b>titre</b> (niveaux 5, 10, 20…), de <b>nouvelles cartes</b> peuvent sortir des boosters. Retrouve tout dans ton <b>Profil</b>.'],
  [UIC.evenements,'ET AUSSI','Entre amis','Dans le <b>Marché</b>, ajoute des <b>amis</b>, <b>échange</b> vos doublons et lance des <b>enchères</b> de 6 h. Les <b>défis hebdomadaires</b> t\'attendent dans Défis. Joue aux <b>mini-jeux</b> pour gagner de l\'XP. Bonne pêche !']];
@@ -2448,7 +2455,7 @@ body.authon{overflow:hidden}
 .acct .ap{flex:1;min-width:0}.acct .ap b{display:block;font-size:18px;color:#fff}.acct .ap span{font-size:12px;color:rgba(255,255,255,.55)}
 .acct button{height:38px;padding:0 16px;border-radius:19px;border:1px solid rgba(255,255,255,.25);background:none;color:#fff;font-size:14px;font-weight:700;cursor:pointer;font-family:inherit}
 </style>
-<script src="demo-server.js?v=1796001820"></script>
+<script src="demo-server.js?v=1796003431"></script>
 <script id="auth-js">
 (function(){
 var CFG=window.ECAILLE_CFG={url:'https://uclukztrbfkdynfozqnh.supabase.co',key:'sb_publishable_RpQHdfjWbGyCTIEg2Rmj-w_ZzwGzRqb'};
