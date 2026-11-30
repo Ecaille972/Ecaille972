@@ -253,6 +253,9 @@ RPC.mk_bid=function(a){var d=cur(),M=mkState(),x=M.au.find(function(y){return y.
   if(!x||x.status!=='open'||x.ends<=ms())return fail('auction_closed');if(x.mine)return fail('own_auction');if(x.me)return fail('already_top');
   var v=a.p_amount|0;if(v<nextMin(x))return fail('bid_too_low');if(N(d,'p')<v)return fail('not_enough_pearls');
   d.p=N(d,'p')-v;x.top=v;x.bids++;x.me=true;return SAVE(d)};
+/* Amis et échanges : pas d'autres joueurs dans la démo, mais des listes vides valides */
+RPC.fr_list=function(){return{friends:[],incoming:[],outgoing:[]}};
+RPC.tr_list=function(){return{incoming:[],outgoing:[]}};
 var DEMO_OFF=/^(mk_|fr_|tr_|get_leaderboard|report_stats|send_feedback)/;
 
 /* ---------- Faux réseau : on intercepte les appels vers Supabase ---------- */
