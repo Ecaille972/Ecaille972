@@ -309,8 +309,8 @@ function fltMatch(a){var f=F[a.card];if(!f)return false;if(FLT.r.length&&FLT.r.i
   if(FLT.q){var q=norm2(FLT.q);if(norm2(f.n).indexOf(q)<0&&norm2(a.seller).indexOf(q)<0)return false}return true}
 function fltBar(n,tot){var chip=function(k,v,l){var on=v?FLT[k].indexOf(v)>=0:!FLT[k].length;return '<button type="button" aria-pressed="'+on+'" class="mkf-c'+(on?' on':'')+'" data-mkf="'+k+'" data-v="'+v+'">'+l+'</button>'};
   return '<div class="mkf" id="mkf"><input id="mkf-q" type="search" placeholder="Chercher une carte ou un vendeur…" value="'+esc(FLT.q)+'" autocomplete="off">'+
-  '<div class="mkf-row"><span>Rareté <small style="font-weight:500;opacity:.8">(plusieurs choix)</small></span>'+chip('r','','Toutes')+['C','R','E','L'].map(function(r){return chip('r',r,RLAB[r])}).join('')+'</div>'+
-  '<div class="mkf-row"><span>Territoire <small style="font-weight:500;opacity:.8">(plusieurs choix)</small></span>'+chip('z','','Tous')+Object.keys(ZLAB).map(function(z){return chip('z',z,ZLAB[z])}).join('')+'</div>'+
+  '<div class="mkf-row"><span>Rareté</span>'+chip('r','','Toutes')+['C','R','E','L'].map(function(r){return chip('r',r,RLAB[r])}).join('')+'</div>'+
+  '<div class="mkf-row"><span>Territoire</span>'+chip('z','','Tous')+Object.keys(ZLAB).map(function(z){return chip('z',z,ZLAB[z])}).join('')+'</div>'+
   '<div class="mkf-n">'+n+' enchère'+(n>1?'s':'')+' sur '+tot+(FLT.q||FLT.r.length||FLT.z.length?' · <button type="button" class="mkf-x" data-mkf="x">Effacer les filtres</button>':'')+'</div></div>'}
 function hookMarket(){
   if(typeof mkAuc!=='function'||window.__mkfHooked)return;window.__mkfHooked=1;
