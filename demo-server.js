@@ -223,6 +223,36 @@ var RPC={
     if(s.n>=10){var want=[5,5,5,5,10,10,10,20,20,20,30][s.ok];if(secs(s)<12)want=0;var d=fresh(clone(DB.save)),gain=mgGrant(d,want,'quiz');ext(res,SAVE(d));ext(res,{gain:gain,want:want})}
     return res}
 };
+
+/* ---------- Marché : enchères simulées (vendeurs fictifs « démo ») ---------- */
+var SELLERS=['Corsaire_démo','Plongeuse_démo','Mérou_démo','Capitaine_démo','Sirène_démo'];
+var H6=6*3600e3;
+function mkState(){if(!DB.mk||!Array.isArray(DB.mk.au)){var pool=CARDS.filter(function(c){return c.set.indexOf('off_')!==0}),au=[],id=1,now=ms();
+  var picks=shuffle(pool.filter(function(c){return c.r==='C'})).slice(0,8).concat(shuffle(pool.filter(function(c){return c.r==='R'})).slice(0,6),shuffle(pool.filter(function(c){return c.r==='E'})).slice(0,4),shuffle(pool.filter(function(c){return c.r==='L'})).slice(0,3));
+  picks.forEach(function(c,i){var base={C:8,R:50,E:130,L:400}[c.r],qty=c.r==='C'&&i%3===0?3:1,start=base*qty,b=i%2?Math.round(start*(1.1+Math.random()*.6)):null;
+    au.push({id:id++,card:c.id,qty:qty,seller:SELLERS[i%SELLERS.length],ends:now+H6*(0.15+Math.random()*.85),start:start,top:b,bids:b?1+(i%4):0,me:false,mine:false,status:'open'})});
+  DB.mk={au:au,next:id};persist()}return DB.mk}
+function nextMin(a){return a.top!=null?Math.ceil(a.top*1.05):a.start}
+function mkResolve(){var M=mkState(),now=ms(),items=[],d=DB.save?clone(DB.save):null;
+  M.au.forEach(function(a){if(a.status!=='open'||a.ends>now)return;a.status=a.top!=null?'sold':'expired';if(!d)return;
+    if(a.mine){if(a.top!=null){d.p=N(d,'p')+a.top;items.push({reason:'auction_sold',card:a.card,amount:a.top})}else{d.col[String(a.card)]=N(d.col,String(a.card))+a.qty;items.push({reason:'auction_expired',card:a.card})}}
+    else if(a.me){d.col[String(a.card)]=N(d.col,String(a.card))+a.qty;a.winner='Démo';items.push({reason:'auction_won',card:a.card})}
+    else a.winner=a.seller==='Corsaire_démo'?'Plongeuse_démo':'Corsaire_démo'});
+  return{items:items,d:d}}
+RPC.mk_list=function(){var M=mkState();mkResolve();persist();return M.au.filter(function(a){return a.status==='open'}).map(function(a){return{id:a.id,card:a.card,qty:a.qty,seller:a.mine?'Démo':a.seller,ends:new Date(a.ends).toISOString(),start:a.start,top:a.top,bids:a.bids,next_min:nextMin(a),mine:a.mine,iam_top:a.me}})};
+RPC.mk_mine=function(){var M=mkState();return M.au.filter(function(a){return(a.mine||a.me)&&!a.seen}).map(function(a){return{id:a.id,card:a.card,qty:a.qty,status:a.status,role:a.mine?'seller':'bidder',top:a.top,winner:a.winner,iam_top:a.me,ends:new Date(a.ends).toISOString()}})};
+RPC.mk_badges=function(){var M=mkState(),now=ms();return{inbox:M.au.filter(function(a){return a.status==='open'&&a.ends<=now&&(a.mine||a.me)}).length,requests:0,trades:0}};
+RPC.mk_claim=function(){var r=mkResolve();persist();if(!r.d||!r.items.length)return ext(DB.save?{ok:true,rev:DB.rev,data:clone(DB.save)}:{ok:true},{items:[]});return ext(SAVE(r.d),{items:r.items})};
+RPC.mk_seen=function(a){var M=mkState();(a.p_ids||[]).forEach(function(id){M.au.forEach(function(x){if(x.id===id&&x.status!=='open')x.seen=1})});persist();return{ok:true}};
+RPC.mk_create=function(a){var d=cur(),M=mkState(),id=a.p_card,q=Math.max(1,a.p_qty|0),st=a.p_start|0;
+  if(!CARDS[id])return fail('invalid_card');if(st<1||st>100000)return fail('invalid_price');
+  if(M.au.filter(function(x){return x.mine&&x.status==='open'}).length>=5)return fail('too_many_auctions');
+  if(N(d.col,String(id))<q)return fail('not_enough_cards');
+  d.col[String(id)]=N(d.col,String(id))-q;M.au.push({id:M.next++,card:id,qty:q,seller:'Démo',ends:ms()+H6,start:st,top:null,bids:0,me:false,mine:true,status:'open'});return SAVE(d)};
+RPC.mk_bid=function(a){var d=cur(),M=mkState(),x=M.au.find(function(y){return y.id===a.p_id});
+  if(!x||x.status!=='open'||x.ends<=ms())return fail('auction_closed');if(x.mine)return fail('own_auction');if(x.me)return fail('already_top');
+  var v=a.p_amount|0;if(v<nextMin(x))return fail('bid_too_low');if(N(d,'p')<v)return fail('not_enough_pearls');
+  d.p=N(d,'p')-v;x.top=v;x.bids++;x.me=true;return SAVE(d)};
 var DEMO_OFF=/^(mk_|fr_|tr_|get_leaderboard|report_stats|send_feedback)/;
 
 /* ---------- Faux réseau : on intercepte les appels vers Supabase ---------- */
@@ -235,7 +265,7 @@ window.fetch=function(url,opt){
   var path=u.slice(SUPA.length),args={};try{args=opt&&opt.body?JSON.parse(opt.body):{}}catch(e){}
   if(path.indexOf('/auth/v1/')===0)return reply(200,{access_token:'demo',refresh_token:'demo',expires_in:31536000,user:{email:'demo@ecaille.games'}});
   var m=path.match(/^\/rest\/v1\/rpc\/([a-z0-9_]+)/),fn=m&&m[1];
-  if(fn&&DEMO_OFF.test(fn))return reply(200,{ok:false,error:'demo'});
+  if(fn&&!RPC[fn]&&DEMO_OFF.test(fn))return reply(200,{ok:false,error:'demo'});
   if(!fn||!RPC[fn])return reply(404,{message:'not_found'});
   try{return reply(200,RPC[fn](args||{}))}catch(e){return reply(400,{message:typeof e==='string'?e:'error'})}
 };
@@ -269,7 +299,31 @@ function html(){var s1=(DB.save&&DB.save.s1)||{};
   '<p>Territoires publiés (activer / désactiver). Désactiver le remet à « Bientôt disponible ».</p><div class="rw">'+
   TERR.map(function(t){return '<button data-d="pub:'+t[0]+'" class="'+(PUBD(t[0])?'on':'')+'">'+esc(t[1])+'</button>'}).join('')+'</div><div class="sep"></div>'+
   '<div class="rw"><button data-d="intro">Revoir l’intro</button><button data-d="unl">Rejouer un déblocage</button><button data-d="fd" class="'+(N(s1,'founder')?'on':'')+'">Titre fondateur</button><button data-d="rs">Tout remettre à zéro</button></div>'}
+
+/* ---------- Enchères : recherche + filtres (rareté, territoire) ---------- */
+var FLT={q:'',r:'',z:''};
+var RLAB={C:'Commune',R:'Rare',E:'Épique',L:'Légendaire'};
+var ZLAB={large:'Grand Large',douce:'Eaux douces',recif:'Récifs exotiques',requins:'Requins & Raies',crust:'Crustacés & Mollusques',abysses:'Abysses'};
+function norm2(t){return String(t||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'')}
+function fltMatch(a){var f=F[a.card];if(!f)return false;if(FLT.r&&f.r!==FLT.r)return false;if(FLT.z&&f.set!==FLT.z)return false;
+  if(FLT.q){var q=norm2(FLT.q);if(norm2(f.n).indexOf(q)<0&&norm2(a.seller).indexOf(q)<0)return false}return true}
+function fltBar(n,tot){var chip=function(k,v,l){return '<button type="button" class="mkf-c'+(FLT[k]===v?' on':'')+'" data-mkf="'+k+'" data-v="'+v+'">'+l+'</button>'};
+  return '<div class="mkf" id="mkf"><input id="mkf-q" type="search" placeholder="Chercher une carte ou un vendeur…" value="'+esc(FLT.q)+'" autocomplete="off">'+
+  '<div class="mkf-row"><span>Rareté</span>'+chip('r','','Toutes')+['C','R','E','L'].map(function(r){return chip('r',r,RLAB[r])}).join('')+'</div>'+
+  '<div class="mkf-row"><span>Territoire</span>'+chip('z','','Tous')+Object.keys(ZLAB).map(function(z){return chip('z',z,ZLAB[z])}).join('')+'</div>'+
+  '<div class="mkf-n">'+n+' enchère'+(n>1?'s':'')+' sur '+tot+(FLT.q||FLT.r||FLT.z?' · <button type="button" class="mkf-x" data-mkf="x">Effacer les filtres</button>':'')+'</div></div>'}
+function hookMarket(){
+  if(typeof mkAuc!=='function'||window.__mkfHooked)return;window.__mkfHooked=1;
+  var css=document.createElement('style');css.textContent='.mkf{margin:18px 0 6px;padding:14px;border:1px solid rgba(255,255,255,.12);border-radius:14px;background:rgba(10,20,40,.55)}.mkf input{width:100%;box-sizing:border-box;min-height:44px;padding:0 14px;border-radius:12px;border:1px solid rgba(127,186,255,.45);background:#0b1528;color:#fff;font:600 16px system-ui,sans-serif}.mkf input:focus{outline:2px solid #ffc61a;outline-offset:1px}.mkf-row{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:10px}.mkf-row>span{font:700 12px system-ui,sans-serif;opacity:.7;min-width:72px}.mkf-c{min-height:34px;padding:0 12px;border-radius:999px;border:1px solid rgba(255,255,255,.22);background:#12203a;color:#fff;font:700 13px system-ui,sans-serif;cursor:pointer}.mkf-c.on{background:#ffc61a;color:#111;border-color:#ffc61a}.mkf-n{margin-top:10px;font:600 13px system-ui,sans-serif;opacity:.85}.mkf-x{background:none;border:0;color:#7fbaff;text-decoration:underline;font:inherit;cursor:pointer;padding:0}';document.head.appendChild(css);
+  var orig=mkAuc;
+  window.mkAuc=function(){var all=MK.au||[],L=all.filter(fltMatch);MK.au=L;try{orig()}finally{MK.au=all}
+    var body=document.getElementById('um-body');if(!body)return;var hs=[].slice.call(body.querySelectorAll('.mk-h2')),h=hs.find(function(x){return /Enchères en cours/.test(x.textContent)});
+    if(h){h.insertAdjacentHTML('afterend',fltBar(L.length,all.length));if(!L.length&&all.length){var e=body.querySelector('.mk-empty');if(e)e.textContent='Aucune enchère ne correspond à ta recherche.'}}};
+  document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-mkf]');if(!b)return;var k=b.dataset.mkf;
+    if(k==='x')FLT={q:'',r:'',z:''};else FLT[k]=FLT[k]===b.dataset.v?'':b.dataset.v;mkAuc()});
+  document.addEventListener('input',function(e){if(!e.target||e.target.id!=='mkf-q')return;FLT.q=e.target.value;var pos=e.target.selectionStart;mkAuc();var i=document.getElementById('mkf-q');if(i){i.focus();try{i.setSelectionRange(pos,pos)}catch(_){}}})}
 function panel(){
+  hookMarket();
   var css=document.createElement('style');
   css.textContent='#s1d-b{position:fixed;left:12px;bottom:84px;z-index:2147483647;font:800 12px/1 system-ui,sans-serif;letter-spacing:.04em;background:#1a0d14;color:#ff6b81;border:1px solid #ff4d6d;border-radius:14px;padding:8px 12px;min-height:30px;cursor:pointer}#s1d{display:none;position:fixed;left:12px;bottom:124px;z-index:2147483647;width:min(370px,calc(100vw - 24px));max-height:calc(100vh - 150px);overflow:auto;background:#0d1626;color:#fff;border:1px solid #ff4d6d;border-radius:14px;padding:14px;font:500 13px/1.4 system-ui,sans-serif;box-shadow:0 10px 30px rgba(0,0,0,.55)}#s1d.on{display:block}#s1d h4{margin:0 0 4px;color:#ff6b81;font-size:15px}#s1d p{margin:0 0 10px;opacity:.85;font-size:12px}#s1d .rw{display:flex;flex-wrap:wrap;gap:6px}#s1d .sep{height:1px;background:rgba(255,255,255,.12);margin:12px 0}#s1d button{min-height:34px;padding:0 10px;border-radius:9px;border:1px solid rgba(255,255,255,.2);background:#16223a;color:#fff;font:700 12px system-ui,sans-serif;cursor:pointer}#s1d button.on{background:#ffb020;color:#111;border-color:#ffb020}';
   document.head.appendChild(css);
