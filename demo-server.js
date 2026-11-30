@@ -18,7 +18,7 @@ function PUBD(id){return !OFFT[id]}
 var WAVES=[['large',55],['douce',60],['recif',65],['requins',75],['abysses',95]];
 var PACK_PRICE=180;
 // Chances par place dans le booster : [Commune, Rare, Épique, Légendaire] en %
-var SLOTS=[[100,0,0,0],[92,8,0,0],[90,10,0,0],[60,35,5,0],[0,84,14,2]];
+var SLOTS=[[100,0,0,0],[100,0,0,0],[90,10,0,0],[50,45,5,0],[0,84,14,2]];
 var RK={C:0,R:1,E:2,L:3},RN=['C','R','E','L'];
 function drawR(w,minR){var t=0,i,x;for(i=minR;i<4;i++)t+=w[i];if(t<=0)return RN[minR];x=Math.random()*t;for(i=minR;i<4;i++){if(x<w[i])return RN[i];x-=w[i]}return RN[3]}
 function boosterRarities(){var r=[drawR(SLOTS[0],0),drawR(SLOTS[1],0),drawR(SLOTS[2],0)],r5=drawR(SLOTS[4],0),r4=drawR(SLOTS[3],RK[r5]>=2?1:0);if(RK[r4]>RK[r5]){var t=r4;r4=r5;r5=t}return r.concat([r4,r5])}
