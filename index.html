@@ -1414,7 +1414,7 @@ const SETS=[
  {id:'crust',n:'Crustacés et mollusques',d:'Crabes, homards, coquillages et pieuvres les plus connus',pk:'linear-gradient(160deg,#e0803a,#7a2a14)'}
 ];
 const RAR={C:['Commun',4],R:['Rare',15],E:['Épique',65],L:['Légendaire',200]};
-const SLOTS=[[100,0,0,0],[92,8,0,0],[90,10,0,0],[60,35,5,0],[0,80,18,2]];
+const SLOTS=[[100,0,0,0],[92,8,0,0],[90,10,0,0],[50.4,47.6,2,0],[0,79.8,18.2,2]]; // chances réelles, règles comprises
 const ODDS=[['C',87],['R',9.5],['E',3],['L',.5]], LAST=ODDS;
 // [zone, nom, nom scientifique, taille max en cm, habitat, rareté, forme, options, couleurs, anecdote]
 // [zone, français, anglais, scientifique, rareté, taille, poids, habitat, capacité 1, texte, capacité 2, texte, phrase]
@@ -2003,7 +2003,7 @@ function renderUBoosters(){
   $('u-side').innerHTML=`<div class="sd-top"><span class="sd-img" style="background-image:url(pack-${th}.webp)"></span><div><div class="sd-n" role="heading" aria-level="3">${THEMES[th]}</div><p class="sd-d">${set.d||''}</p></div></div>
    <div class="sd-hr"></div><div class="sd-h">Chances d'obtention, carte par carte</div>
    <table class="sd-sl"><thead><tr><th></th>${['C','R','E','L'].map(r=>`<th style="color:${GEM[r]}">${RAR[r][0]}</th>`).join('')}</tr></thead><tbody>${SLOTS.map((w,i)=>`<tr${i===4?' class="hit"':''}><th>${i+1}${i?'e':'re'}</th>${w.map(x=>`<td>${x?pctF(x):'–'}</td>`).join('')}</tr>`).join('')}</tbody></table>
-   <p class="sd-note">Les cartes se révèlent dans l'ordre : la 5e est toujours une Rare ou mieux. 5 cartes par booster, au moins 3 de cet univers. Une carte sur 30 sort en version nacrée. Certaines cartes ne se débloquent qu'à partir d'un certain niveau.</p>
+   <p class="sd-note">Les cartes se révèlent dans l'ordre : la 5e est toujours une Rare ou mieux, et c'est toujours la meilleure du booster. Si elle est Épique ou Légendaire, la 4e est au moins Rare. 5 cartes par booster, au moins 3 de cet univers. Une carte sur 30 sort en version nacrée. Certaines cartes ne se débloquent qu'à partir d'un certain niveau.</p>
    <button class="gold big" id="u-open" ${BT()<1?'disabled':''}><svg viewBox="0 0 24 24"><rect x="5" y="5" width="11" height="15" rx="2" transform="rotate(-8 10 12)"/><rect x="9" y="4" width="11" height="15" rx="2" transform="rotate(6 14 11)"/></svg>${S.b<1?'Stock vide':'Ouvrir · '+S.b+' en stock'}</button>
    <button class="ghostb" data-pack="${th}"><i class="pearl"></i>Acheter · ${priceOf(th)}</button>`;
   $('u-last').innerHTML=S.recent.map(([i,n])=>cardHTML(F[i],{force:1,nac:n})).join('');
@@ -2455,7 +2455,7 @@ body.authon{overflow:hidden}
 .acct .ap{flex:1;min-width:0}.acct .ap b{display:block;font-size:18px;color:#fff}.acct .ap span{font-size:12px;color:rgba(255,255,255,.55)}
 .acct button{height:38px;padding:0 16px;border-radius:19px;border:1px solid rgba(255,255,255,.25);background:none;color:#fff;font-size:14px;font-weight:700;cursor:pointer;font-family:inherit}
 </style>
-<script src="demo-server.js?v=1796003767"></script>
+<script src="demo-server.js?v=1796005229"></script>
 <script id="auth-js">
 (function(){
 var CFG=window.ECAILLE_CFG={url:'https://uclukztrbfkdynfozqnh.supabase.co',key:'sb_publishable_RpQHdfjWbGyCTIEg2Rmj-w_ZzwGzRqb'};

@@ -18,7 +18,10 @@ function PUBD(id){return !OFFT[id]}
 var WAVES=[['large',55],['douce',60],['recif',65],['requins',75],['abysses',95]];
 var PACK_PRICE=180;
 // Chances par place dans le booster : [Commune, Rare, Épique, Légendaire] en %
-var SLOTS=[[100,0,0,0],[92,8,0,0],[90,10,0,0],[60,35,5,0],[0,80,18,2]];
+var SLOTS=[[100,0,0,0],[92,8,0,0],[90,10,0,0],[60,35,5,0],[0,84,14,2]];
+var RK={C:0,R:1,E:2,L:3},RN=['C','R','E','L'];
+function drawR(w,minR){var t=0,i,x;for(i=minR;i<4;i++)t+=w[i];if(t<=0)return RN[minR];x=Math.random()*t;for(i=minR;i<4;i++){if(x<w[i])return RN[i];x-=w[i]}return RN[3]}
+function boosterRarities(){var r=[drawR(SLOTS[0],0),drawR(SLOTS[1],0),drawR(SLOTS[2],0)],r5=drawR(SLOTS[4],0),r4=drawR(SLOTS[3],RK[r5]>=2?1:0);if(RK[r4]>RK[r5]){var t=r4;r4=r5;r5=t}return r.concat([r4,r5])}
 var SELL={C:4,R:15,E:65,L:200};
 var OFFERS=[{price:540,bonus:0,boosters:3},{price:900,bonus:90,boosters:5},{price:1530,bonus:270,boosters:10}];
 var DQ=[[0,'o',3,0,1],[0,'r',1,30,0],[0,'n',5,40,0],[0,'s',1,20,0],[1,'o',2,25,0],[1,'n',3,30,0],[1,'d',2,25,0],[1,'r',2,0,1],[2,'o',4,0,1],[2,'n',6,50,0],[2,'s',2,30,0],[2,'d',3,30,0],[3,'o',3,35,0],[3,'r',1,35,0],[3,'n',4,0,1],[3,'d',2,25,0],[4,'o',5,0,1],[4,'r',2,55,0],[4,'s',1,20,0],[4,'n',5,40,0],[5,'o',4,35,0],[5,'r',3,0,1],[5,'n',6,60,0],[5,'s',3,40,0],[6,'o',5,50,0],[6,'n',8,70,0],[6,'d',4,40,0],[6,'r',2,0,1]]
@@ -124,8 +127,8 @@ var RPC={
     var others=u.filter(function(z){return z!==th}),zl=[],i,k;
     for(i=0;i<5;i++)zl.push(Math.random()<.55||!others.length?th:rnd(others));
     while(zl.filter(function(z){return z===th}).length<3){k=zl.findIndex(function(z){return z!==th});if(k<0)break;zl[k]=th}
-    var rord=['L','E','R','C'],cards=[],bonus=0;
-    zl.forEach(function(zone,si){var w=SLOTS[si],x=Math.random()*100,rr=x<w[0]?'C':x<w[0]+w[1]?'R':x<w[0]+w[1]+w[2]?'E':'L',c=null;
+    var rord=['L','E','R','C'],cards=[],bonus=0,RR=boosterRarities();
+    zl.forEach(function(zone,si){var rr=RR[si],c=null;
       for(var j=rord.indexOf(rr);j<4&&!c;j++){var pool=CARDS.filter(function(c0){return c0.set===zone&&c0.r===rord[j]&&c0.min_l<=lv});if(pool.length)c=rnd(pool)}
       if(!c){var p2=CARDS.filter(function(c0){return c0.set===zone&&c0.min_l<=lv});if(p2.length)c=rnd(p2)}
       if(!c){var p3=CARDS.filter(function(c0){return c0.set===zone&&wave(c0,lv)});c=rnd(p3)}
