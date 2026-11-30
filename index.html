@@ -1256,7 +1256,18 @@ body:not(.dev) #gift,body:not(.dev) #unlock,body:not(.dev) #reset,body:not(.dev)
 #whmsg .go2{display:block;width:100%;border:0;border-radius:999px;padding:14px;font:italic 800 24px/1 var(--display);text-transform:uppercase;color:#1a1200;background:linear-gradient(180deg,#ffe06a,#ff9a1a);box-shadow:0 4px 0 #a85a00;cursor:pointer}
 #whmsg .no{margin-top:12px;border:0;background:none;color:#8fa6d6;font:600 15px var(--display);cursor:pointer}
 
-</style></head>
+</style><style id="pf-ach-css">
+#uprof{position:relative}
+#uprof .pf-dot{position:absolute;top:-4px;left:26px;min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:#ff4d6d;color:#fff;font:800 11px/18px system-ui,sans-serif;text-align:center;box-shadow:0 0 0 2px #0b1220}
+.pf-ach-sum{display:flex;align-items:center;gap:14px;padding:14px 16px;border-radius:14px;background:rgba(255,198,26,.07);border:1px solid rgba(255,198,26,.25)}
+.pf-ach-sum>div>b{font-size:16px}
+.pf-ach-ic{width:44px;height:44px;flex:0 0 44px;display:grid;place-items:center;border-radius:12px;background:rgba(255,198,26,.15)}
+.pf-ach-ic svg{width:26px;height:26px}
+.pf-ach-tabs{margin:12px 0 10px;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
+.pf-ach-tabs .chip{flex:0 0 auto}
+.pf-ach-list{margin-bottom:6px}
+</style>
+</head>
 <body>
 <script>if(!/[?&]old(&|=|$)/.test(location.search))document.body.dataset.ui="new"</script>
 <div id="ui">
@@ -1308,7 +1319,7 @@ body:not(.dev) #gift,body:not(.dev) #unlock,body:not(.dev) #reset,body:not(.dev)
     <section id="u-collection"><div class="u-wrap wide"><div class="ph" id="uc-hero"></div>
       <div class="uc-sets" id="uc-sets"></div><div id="uc-bar"></div><div class="uc-tools" id="uc-tools"></div><div class="uc-grid" id="uc-grid"></div></div></section>
     <section id="u-defis"><div class="u-wrap wide"><div class="ph" id="ud-hero"></div>
-      <div class="u-tabs"><button class="chip" data-dt="q" aria-pressed="true">Quotidiens</button><button class="chip" data-dt="w" aria-pressed="false">Hebdomadaires</button><button class="chip" data-dt="s" aria-pressed="false">Succès</button></div>
+      <div class="u-tabs"><button class="chip" data-dt="q" aria-pressed="true">Quotidiens</button><button class="chip" data-dt="w" aria-pressed="false">Hebdomadaires</button></div>
       <div class="ud-list" id="ud-list"></div></div></section>
     <section id="u-boutique"><div class="u-wrap wide"><div class="ph" id="ub-hero"></div><div id="ub-body"></div></div></section>
     <section id="u-marche"><div class="u-wrap wide"><div class="ph" id="um-hero"></div>
@@ -1511,7 +1522,18 @@ function renderAch(){const L=achState(),got=L.filter(x=>x.got).length,rdy=L.filt
    (got?`<button class="ghostb" disabled>Récupéré</button>`:`<button class="${ok?'gold':'ghostb'}" data-aclaim="${i}" ${ok?'':'disabled'}>Récupérer</button>`)+`</div>`});
  $('ud-list').innerHTML=h;
  pHero('ud-hero','DÉFIS<i>·</i><span style="color:#fff">SUCCÈS</span>','Tes succès','Des objectifs à vie : collection, boosters, marché et niveau. Chaque succès se débloque une seule fois.',[[got+' / '+ACH.length,'succès récupérés'],[rdy,'prêts à récupérer']],'<div class="ph-ic"><span class="glow"></span><svg viewBox="0 0 24 24"><path d="M12 3l2.600 5.500 6 .8-4.400 4.200 1.100 6L12 16.600 6.700 19.500l1.100-6L3.400 9.300l6-.8z"/></svg></div>')}
-var DT='q';
+var DT='q',ACAT='';
+function achBlock(){const L=achState(),got=L.filter(x=>x.got).length,rdy=L.filter(x=>x.ok&&!x.got).length,pc=Math.round(got/ACH.length*100);
+ if(ACAT==='rdy'&&!rdy)ACAT='';
+ const cats=[...new Set(ACH.map(a=>a[0]))],chip=(v,l,n)=>`<button class="chip" data-acat="${v}" aria-pressed="${ACAT===v}">${l}${n?` <b class="mk-n">${n}</b>`:''}</button>`;
+ const sel=L.filter(x=>ACAT==='rdy'?(x.ok&&!x.got):ACAT?x.a[0]===ACAT:true).sort((a,b)=>ACAT?0:((b.ok&&!b.got)-(a.ok&&!a.got)));
+ let h=`<div class="pf-ach-sum"><div class="pf-ach-ic">${QIC.b}</div><div style="flex:1;min-width:0"><b>${got} / ${ACH.length} succès récupérés</b><div class="pf-bar"><i style="width:${pc}%"></i></div><div class="u-mu">${rdy?`<b style="color:#ffc61a">${rdy} prêt${rdy>1?'s':''} à récupérer</b> · `:''}Des objectifs à vie, chacun se débloque une seule fois.</div></div></div>`;
+ h+=`<div class="u-tabs pf-ach-tabs">${(rdy?chip('rdy','À récupérer',rdy):'')+chip('','Tous')+cats.map(c=>chip(c,c)).join('')}</div><div class="ud-list pf-ach-list">`;
+ sel.forEach(({i,a,v,ok,got})=>{const rw=(a[6]?'<span>+'+a[6]+' booster'+(a[6]>1?'s':'')+'</span>':'<i class="pearl"></i><span>+'+a[5]+' perles</span>')+'<span>· +'+XPR.defi+' XP</span>';
+  h+=`<div class="dq${got?' got':ok?' rdy':''}"><div class="ic">${got?QIC.b:QIC[ACHI[a[0]]]||QIC.o}</div><div class="bd"><b>${a[1]}</b><div class="rw" style="opacity:.8"><span>${a[2]}</span></div><div class="rw">${rw}</div><div class="pb"><i style="width:${v/a[3]*100}%"></i></div><div class="pt">${v} / ${a[3]}</div></div>`+
+   (got?`<button class="ghostb" disabled>Récupéré</button>`:`<button class="${ok?'gold':'ghostb'}" data-aclaim="${i}" ${ok?'':'disabled'}>Récupérer</button>`)+`</div>`});
+ return h+'</div>'}
+document.addEventListener('click',e=>{const c=e.target.closest&&e.target.closest('[data-acat]');if(!c)return;ACAT=c.dataset.acat;renderUProfil()});
 function renderWeekly(){const w=WK(),Qs=weekQs();let claimed=0,h='';
  Qs.forEach(([k,t,n,p,bo],i)=>{const v=Math.min(w[k]||0,n),ok=v>=n,got=w.c[i];if(got)claimed++;
   const rw=(bo?'<span>+2 boosters</span>':'<i class="pearl"></i><span>+'+p+' perles</span>')+'<span>· +'+XPR.defi*2+' XP</span>';
@@ -1532,7 +1554,7 @@ document.addEventListener('click',e=>{
  if(ecoOn()){const d=Qs[+k];ecoCall('eco_claim',{p_kind:'w',p_key:k},true).then(r=>{if(r.err)return toast(r.err);renderAll();toast(k==='bonus'?'+'+WBON+' boosters !':(d&&d[4]?'+2 boosters !':'+'+(d?d[3]:0)+' perles !'))});return}
  if(k==='bonus'){if(!w.c.bonus&&Qs.every((x,i)=>w.c[i])){w.c.bonus=1;S.b+=WBON;save();renderAll();toast('+'+WBON+' boosters !')}return}
  const d=Qs[+k];if(d&&!w.c[k]&&(w[d[0]]||0)>=d[2]){w.c[k]=1;addXP(XPR.defi*2);if(d[4]){S.b+=2}else S.p+=d[3];save();renderAll();toast(d[4]?'+2 boosters !':'+'+d[3]+' perles !')}});
-function renderUDefis(){if(DT==="s")return renderAch();if(DT==="w")return renderWeekly();const q=Q();let claimed=0,h='';
+function renderUDefis(){if(DT==="s")DT="q";if(DT==="w")return renderWeekly();const q=Q();let claimed=0,h='';
  QS.forEach(([k,t,n,p,bo],i)=>{const v=Math.min(q[k]||0,n),ok=v>=n,got=q.c[k];if(got)claimed++;
   const rw=(bo?'<span>+1 booster</span>':'<i class="pearl"></i><span>+'+p+' perles</span>')+'<span>· +'+XPR.defi+' XP</span>';
   h+=`<div class="dq${got?' got':ok?' rdy':''}"><div class="ic">${got?QIC.b:QIC[k]}</div><div class="bd"><b>${t}</b><div class="rw">${rw}</div><div class="pb"><i style="width:${v/n*100}%"></i></div><div class="pt">${v} / ${n}</div></div>`+
@@ -1853,6 +1875,7 @@ function renderUI(){
   const v=lvInfo(),pg=document.body.dataset.pg||'boosters';
   $('u-pv').textContent=S.p;$('u-bv').textContent=S.b;$('u-name').textContent=titleOf(v.L);$('u-lv').textContent=v.L;
   $('u-xp').style.width=Math.round(v.into/v.need*100)+'%';
+  {const n=achState().filter(x=>x.ok&&!x.got).length,a=$('uprof');if(a){let d=a.querySelector('.pf-dot');if(n){if(!d){d=document.createElement('b');d.className='pf-dot';a.appendChild(d)}d.textContent=n;a.setAttribute('aria-label','Profil · '+n+' succès à récupérer')}else{if(d)d.remove();a.setAttribute('aria-label','Profil')}}}
   document.querySelectorAll('#unav a,#ubar a').forEach(a=>a.classList.toggle('on',a.dataset.pg===pg));
   if(pg==='boosters')renderUBoosters();
   if(pg==='profil')renderUProfil();
@@ -1992,6 +2015,7 @@ function renderUProfil(){
   let up='';for(let L=v.L+1;L<=Math.min(MAXLV,v.L+4);L++)up+=`<li><b>Niv. ${L}</b><span>${rewardLine(L)}</span></li>`;
   $('u-profb').innerHTML=`<div class="pf-card"><div class="pf-lv">${v.L}</div><div style="flex:1;min-width:0"><h3>${t}</h3><div class="pf-bar"><i style="width:${pc}%"></i></div><div class="u-mu">${v.L>=MAXLV?'Niveau maximum':v.into+' / '+v.need+' XP'}${nxt?' · prochain titre : '+nxt[1]+' (niv. '+nxt[0]+')':''}</div></div></div>
    <div class="pf-st"><div><b>${S.opened}</b><span>boosters ouverts</span></div><div><b>${owned()}/${FT()}</b><span>espèces</span></div><div><b>${rc.R}</b><span>rares</span></div><div><b>${rc.E}</b><span>épiques</span></div><div><b>${rc.L}</b><span>légendaires</span></div><div><b>${nac}</b><span>nacrées</span></div></div>
+   <div class="pf-h" id="pf-succes">Succès</div>${achBlock()}
    <div class="pf-h">Prochaines récompenses</div><ul class="pf-ls">${up}</ul>
    <div class="pf-h">Titres</div><ul class="pf-ls">${TITLES.map(([l,n])=>`<li class="${v.L>=l?'ok':''}"><b>Niv. ${l}</b><span>${n}${F.filter(f=>f.minL===l).length?' · '+F.filter(f=>f.minL===l).length+' cartes débloquées':''}</span></li>`).join('')}</ul>
    <div class="pf-h">Aide</div><button class="ghostb" id="tuto-again" style="width:auto;padding:0 26px">Revoir le tutoriel</button>${DEV?'<div class="pf-h">Partie (admin)</div><button class="ghostb" id="reset-game" style="width:auto;padding:0 26px">Recommencer ma partie à zéro</button>':''}`;
