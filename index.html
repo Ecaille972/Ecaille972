@@ -2654,5 +2654,31 @@ setTimeout(check,20000);
 })();
 </script>
 <script>['td','pz','cx','s1'].forEach(function(n){var s=document.createElement('script');s.src=n+'.js?v='+(window.__V||'1');s.async=false;document.body.appendChild(s)})</script>
-<script>if('serviceWorker' in navigator&&location.protocol==='https:')addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))</script></body>
+<script>if('serviceWorker' in navigator&&location.protocol==='https:')addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))</script><script id="mk-filtres">(function(){'use strict';
+function esc(x){return String(x).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+/* ---------- Enchères : recherche + filtres (rareté, territoire) ---------- */
+var FLT={q:'',r:[],z:[]};
+var RLAB={C:'Commune',R:'Rare',E:'Épique',L:'Légendaire'};
+var ZLAB={large:'Grand Large',douce:'Eaux douces',recif:'Récifs exotiques',requins:'Requins & Raies',crust:'Crustacés & Mollusques',abysses:'Abysses'};
+function norm2(t){return String(t||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'')}
+function fltMatch(a){var f=F[a.card];if(!f)return false;if(FLT.r.length&&FLT.r.indexOf(f.r)<0)return false;if(FLT.z.length&&FLT.z.indexOf(f.set)<0)return false;
+  if(FLT.q){var q=norm2(FLT.q);if(norm2(f.n).indexOf(q)<0&&norm2(a.seller).indexOf(q)<0)return false}return true}
+function fltBar(n,tot){var chip=function(k,v,l){var on=v?FLT[k].indexOf(v)>=0:!FLT[k].length;return '<button type="button" aria-pressed="'+on+'" class="mkf-c'+(on?' on':'')+'" data-mkf="'+k+'" data-v="'+v+'">'+l+'</button>'};
+  return '<div class="mkf" id="mkf"><input id="mkf-q" type="search" placeholder="Chercher une carte ou un vendeur…" value="'+esc(FLT.q)+'" autocomplete="off">'+
+  '<div class="mkf-row"><span>Rareté</span>'+chip('r','','Toutes')+['C','R','E','L'].map(function(r){return chip('r',r,RLAB[r])}).join('')+'</div>'+
+  '<div class="mkf-row"><span>Territoire</span>'+chip('z','','Tous')+Object.keys(ZLAB).map(function(z){return chip('z',z,ZLAB[z])}).join('')+'</div>'+
+  '<div class="mkf-n">'+n+' enchère'+(n>1?'s':'')+' sur '+tot+(FLT.q||FLT.r.length||FLT.z.length?' · <button type="button" class="mkf-x" data-mkf="x">Effacer les filtres</button>':'')+'</div></div>'}
+function hookMarket(){
+  if(typeof mkAuc!=='function'||window.__mkfHooked)return;window.__mkfHooked=1;
+  var css=document.createElement('style');css.textContent='.mkf{margin:18px 0 6px;padding:14px;border:1px solid rgba(255,255,255,.12);border-radius:14px;background:rgba(10,20,40,.55)}.mkf input{width:100%;box-sizing:border-box;min-height:44px;padding:0 14px;border-radius:12px;border:1px solid rgba(127,186,255,.45);background:#0b1528;color:#fff;font:600 16px system-ui,sans-serif}.mkf input:focus{outline:2px solid #ffc61a;outline-offset:1px}.mkf-row{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:10px}.mkf-row>span{font:700 12px system-ui,sans-serif;opacity:.7;min-width:72px}.mkf-c{min-height:34px;padding:0 12px;border-radius:999px;border:1px solid rgba(255,255,255,.22);background:#12203a;color:#fff;font:700 13px system-ui,sans-serif;cursor:pointer}.mkf-c.on{background:#ffc61a;color:#111;border-color:#ffc61a}.mkf-n{margin-top:10px;font:600 13px system-ui,sans-serif;opacity:.85}.mkf-x{background:none;border:0;color:#7fbaff;text-decoration:underline;font:inherit;cursor:pointer;padding:0}';document.head.appendChild(css);
+  var orig=mkAuc;
+  window.mkAuc=function(){var all=MK.au||[],L=all.filter(fltMatch);MK.au=L;try{orig()}finally{MK.au=all}
+    var body=document.getElementById('um-body');if(!body)return;var hs=[].slice.call(body.querySelectorAll('.mk-h2')),h=hs.find(function(x){return /Enchères en cours/.test(x.textContent)});
+    if(h){h.insertAdjacentHTML('afterend',fltBar(L.length,all.length));if(!L.length&&all.length){var e=body.querySelector('.mk-empty');if(e)e.textContent='Aucune enchère ne correspond à ta recherche.'}}};
+  document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-mkf]');if(!b)return;var k=b.dataset.mkf;
+    var v=b.dataset.v;if(k==='x')FLT={q:'',r:[],z:[]};else if(!v)FLT[k]=[];else{var i=FLT[k].indexOf(v);if(i>=0)FLT[k].splice(i,1);else FLT[k].push(v)}mkAuc()});
+  document.addEventListener('input',function(e){if(!e.target||e.target.id!=='mkf-q')return;FLT.q=e.target.value;var pos=e.target.selectionStart;mkAuc();var i=document.getElementById('mkf-q');if(i){i.focus();try{i.setSelectionRange(pos,pos)}catch(_){}}})}
+hookMarket();
+})();</script>
+</body>
 </html>
