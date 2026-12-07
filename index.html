@@ -2038,7 +2038,7 @@ function renderUBoosters(){
   $('u-daily').disabled=done;$('u-dlytxt').textContent=done?'Booster du jour déjà ouvert':'Ouvrir le booster gratuit';
   uiTick();
   $('u-side').innerHTML=`<div class="sd-top"><span class="sd-img" style="background-image:url(pack-${th}.webp)"></span><div><div class="sd-n" role="heading" aria-level="3">${THEMES[th]}</div><p class="sd-d">${set.d||''}</p></div></div>
-   <div class="sd-hr"></div><div class="sd-odds"><span><b>5e carte : Rare ou mieux</b> · 5 cartes, au moins 3 de cet univers</span><a href="#boutique" data-goinfo="1">Voir les chances ⓘ</a></div>
+   <div class="sd-hr"></div><div class="sd-odds"><span>Chaque booster : <b>5 cartes, dont au moins 1 Rare</b></span><a href="#boutique" data-goinfo="1">Voir les chances ⓘ</a></div>
    <button class="gold big" id="u-open" ${BT()<1?'disabled':''}><svg viewBox="0 0 24 24"><rect x="5" y="5" width="11" height="15" rx="2" transform="rotate(-8 10 12)"/><rect x="9" y="4" width="11" height="15" rx="2" transform="rotate(6 14 11)"/></svg>${S.b<1?'Stock vide':'Ouvrir · '+S.b+' en stock'}</button>
    <button class="ghostb" data-pack="${th}"><i class="pearl"></i>Acheter · ${priceOf(th)}</button>`;
   $('u-last').innerHTML=S.recent.map(([i,n])=>cardHTML(F[i],{force:1,nac:n})).join('');
