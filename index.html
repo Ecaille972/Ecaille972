@@ -1273,6 +1273,25 @@ body:not(.dev) #gift,body:not(.dev) #unlock,body:not(.dev) #reset,body:not(.dev)
 .sd-sl thead th{text-align:right;font-size:12px}.sd-sl tbody th{text-align:left;opacity:.75;font-weight:700}
 .sd-sl td{font-variant-numeric:tabular-nums}.sd-sl tr.hit td,.sd-sl tr.hit th{color:#ffc61a}
 </style>
+<style id="jouer-css">
+#unav a,#ubar a{position:relative}
+#unav .nv-dot{top:-7px;right:-9px}
+.nv-dot{position:absolute;top:2px;right:6px;min-width:17px;height:17px;padding:0 4px;border-radius:9px;background:#ff4d6d;color:#fff;font:800 10px/17px system-ui,sans-serif;text-align:center;box-shadow:0 0 0 2px #0b1220}
+.jw-sw{display:flex;gap:4px;width:max-content;max-width:100%;margin:14px auto 4px;padding:4px;border-radius:999px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12)}
+.jw-sw a{min-height:40px;display:flex;align-items:center;padding:0 22px;border-radius:999px;color:#cfe3ff;font:800 14px system-ui,sans-serif;text-decoration:none}
+body[data-pg="defis"] .jw-sw a[data-jw="defis"],body[data-pg="minijeux"] .jw-sw a[data-jw="minijeux"]{background:#ffc61a;color:#111}
+.sd-odds{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 14px;padding:12px 2px;font-size:13px;line-height:1.4}
+.sd-odds a{color:#7fbaff;font-weight:700;text-decoration:underline;white-space:nowrap}
+.sd-sl{width:100%;border-collapse:collapse;margin:6px 0 4px;font:600 13px system-ui,sans-serif}
+.sd-sl th,.sd-sl td{padding:6px 4px;text-align:right;border-bottom:1px solid rgba(255,255,255,.08)}
+.sd-sl thead th{text-align:right;font-size:12px}.sd-sl tbody th{text-align:left;opacity:.8;font-weight:700}
+.sd-sl td{font-variant-numeric:tabular-nums}.sd-sl tr.hit td,.sd-sl tr.hit th{color:#ffc61a}
+.inf{display:grid;gap:10px;margin-bottom:30px}
+.inf details{border:1px solid rgba(255,255,255,.12);border-radius:14px;background:rgba(10,20,40,.55);padding:0 16px}
+.inf summary{cursor:pointer;min-height:48px;display:flex;align-items:center;font:800 15px system-ui,sans-serif}
+.inf p{margin:6px 0 14px;opacity:.85;font-size:14px;line-height:1.5}
+.inf table{margin-bottom:8px}
+</style>
 </head>
 <body>
 <script>if(!/[?&]old(&|=|$)/.test(location.search))document.body.dataset.ui="new"</script>
@@ -1324,14 +1343,14 @@ body:not(.dev) #gift,body:not(.dev) #unlock,body:not(.dev) #reset,body:not(.dev)
     <section id="u-profil"><div class="u-wrap"><div class="u-t2" role="heading" aria-level="2">Profil du pêcheur</div><div id="u-profb"></div></div></section>
     <section id="u-collection"><div class="u-wrap wide"><div class="ph" id="uc-hero"></div>
       <div class="uc-sets" id="uc-sets"></div><div id="uc-bar"></div><div class="uc-tools" id="uc-tools"></div><div class="uc-grid" id="uc-grid"></div></div></section>
-    <section id="u-defis"><div class="u-wrap wide"><div class="ph" id="ud-hero"></div>
+    <section id="u-defis"><div class="u-wrap wide"><div class="jw-sw" role="tablist" aria-label="Jouer"><a href="#defis" data-jw="defis" role="tab">Défis</a><a href="#minijeux" data-jw="minijeux" role="tab">Mini-jeux</a></div><div class="ph" id="ud-hero"></div>
       <div class="u-tabs"><button class="chip" data-dt="q" aria-pressed="true">Quotidiens</button><button class="chip" data-dt="w" aria-pressed="false">Hebdomadaires</button></div>
       <div class="ud-list" id="ud-list"></div></div></section>
     <section id="u-boutique"><div class="u-wrap wide"><div class="ph" id="ub-hero"></div><div id="ub-body"></div></div></section>
     <section id="u-marche"><div class="u-wrap wide"><div class="ph" id="um-hero"></div>
       <div class="u-tabs"><button class="chip" data-mt="vendre" aria-pressed="true">Vendre</button><button class="chip" data-mt="acheter" aria-pressed="false">Enchères</button><button class="chip" data-mt="echanger" aria-pressed="false">Échanger</button><button class="chip" data-mt="amis" aria-pressed="false">Amis</button></div>
       <div id="um-body"></div></div></section>
-    <section id="u-minijeux"><div class="u-wrap wide"><div class="ph" id="ue-hero"></div><div id="wheel"></div><div id="mj"></div></div></section>
+    <section id="u-minijeux"><div class="u-wrap wide"><div class="jw-sw" role="tablist" aria-label="Jouer"><a href="#defis" data-jw="defis" role="tab">Défis</a><a href="#minijeux" data-jw="minijeux" role="tab">Mini-jeux</a></div><div class="ph" id="ue-hero"></div><div id="wheel"></div><div id="mj"></div></div></section>
   </div>
   <div id="ubar" role="navigation" aria-label="Navigation"></div>
 </div>
@@ -1584,7 +1603,21 @@ function renderUShop(){
  let h=`<div class="sh-h" role="heading" aria-level="3">Boosters à l'unité</div><div class="sh-packs">`+SHP.map(([z,p])=>`<div class="sh-c"><span class="im" style="background-image:url(pack-${z}.webp)"></span><b>${THEMES[z]}</b><button class="gold${S.p>=p?'':' cant'}" data-pack="${z}" aria-label="Acheter le booster ${THEMES[z]} pour ${p} perles"><i class="pearl"></i>${p}</button></div>`).join('')+`</div>`;
  h+=`<div class="sh-h" role="heading" aria-level="3">Offres groupées</div><div class="sh-offers">`+OFF.map(([n,g,p],i)=>`<div class="sh-o${i===1?' pop':''}">${i===1?'<span class="tg">POPULAIRE</span>':''}<div class="n">${n}<small>boosters</small></div><div class="bo">${g?'+'+g+' perles offertes':''}</div><button class="gold${S.p>=p?'':' cant'}" data-offer="${i}" aria-label="Offre ${n} boosters pour ${p} perles"><i class="pearl"></i>${p}</button></div>`).join('')+`</div>`;
  h+=`<div class="sh-h" role="heading" aria-level="3">Perles</div><div class="sh-pay"><span>L'achat de perles n'est pas encore disponible.</span><button class="ghostb" data-soon="1">Acheter des perles</button></div>`;
- $('ub-body').innerHTML=h}
+ h+=infoHTML();
+ $('ub-body').innerHTML=h;
+ if(window.__goInfo){window.__goInfo=0;setTimeout(()=>{const x=$('ub-infos');if(x)x.scrollIntoView({behavior:'smooth',block:'start'})},80)}}
+function infoHTML(){
+ const T=[['Grand Large',1],['Eaux douces',1],['Récifs exotiques',1],['Requins & Raies',25],['Crustacés & Mollusques',40],['Abysses',50]];
+ return `<div class="sh-h" id="ub-infos" role="heading" aria-level="3">Infos</div><div class="inf">
+ <details open><summary>Chances d'obtention, carte par carte</summary>
+  <table class="sd-sl"><thead><tr><th></th>${['C','R','E','L'].map(r=>`<th style="color:${GEM[r]}">${RAR[r][0]}</th>`).join('')}</tr></thead><tbody>${SLOTS.map((w,i)=>`<tr${i===4?' class="hit"':''}><th>${i+1}${i?'e':'re'}</th>${w.map(x=>`<td>${x?pctF(x):'–'}</td>`).join('')}</tr>`).join('')}</tbody></table>
+  <p>Les cartes se révèlent dans l'ordre. La 5e est toujours une Rare ou mieux, et c'est toujours la meilleure du booster. Si elle est Épique ou Légendaire, la 4e est au moins Rare. Chaque booster contient au moins 3 cartes de son univers. Une carte trop haute pour ton niveau est remplacée par une rareté plus basse.</p></details>
+ <details><summary>Cartes nacrées</summary><p>Chaque carte a 1 chance sur 30 de sortir en version nacrée. Une nacrée rapporte 50 perles en plus.</p></details>
+ <details><summary>Revente des doublons</summary><table class="sd-sl"><tbody>${['C','R','E','L'].map(r=>`<tr><th style="color:${GEM[r]}">${RAR[r][0]}</th><td>${RAR[r][1]} perles</td></tr>`).join('')}</tbody></table><p>Ta première carte de chaque espèce est toujours gardée.</p></details>
+ <details><summary>Boosters gratuits</summary><p>Un booster gratuit arrive toutes les heures, jusqu'à 10 par jour. Le booster du jour, la roue, les défis et les montées de niveau en donnent aussi.</p></details>
+ <details><summary>Territoires</summary><table class="sd-sl"><tbody>${T.map(([n,l])=>`<tr><th>${n}</th><td>${l>1?'niveau '+l:'dès le début'}</td></tr>`).join('')}</tbody></table><p>Chaque territoire débloqué offre un booster. De nouvelles cartes s'ajoutent ensuite par vagues, à haut niveau.</p></details>
+ </div>`}
+document.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('[data-goinfo]');if(!a)return;window.__goInfo=1;if(location.hash==='#boutique'){e.preventDefault();renderUShop()}});
 function renderUMarche(){
  const L=dupList();selSet=new Set([...selSet].filter(id=>L.some(f=>f.id===id)));const t=selVal(),d=dups();
  pHero('um-hero','MARCHÉ<i>·</i><span style="color:#fff">VENDRE</span>','Vends tes doublons','Chaque exemplaire en plus de tes cartes se transforme en perles, à dépenser en boosters.',[[d.n,'doublons'],[PEARL+d.v,'valeur totale'],[PEARL+t.v,'sélection']],L.length?pFan(L.slice(0,3).map(f=>cardHTML(f,{force:1,nac:0}))):pFan(['douce','recif','abysses'].map(z=>`<span class="pkf" style="background-image:url(pack-${z}.webp)"></span>`),'pks'));
@@ -1866,14 +1899,16 @@ const UIC={
  defis:'<svg viewBox="0 0 24 24"><path d="M8 4h8v5a4 4 0 0 1-8 0z"/><path d="M8 6H5v1a3 3 0 0 0 3 3M16 6h3v1a3 3 0 0 1-3 3M12 13v4M9 20h6"/></svg>',
  evenements:'<svg viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/></svg>'};
 UIC.minijeux='<svg viewBox="0 0 24 24"><rect x="2.500" y="7" width="19" height="11" rx="5"/><path d="M7.500 10.500v4M5.500 12.500h4"/><circle cx="15.500" cy="11.500" r=".9"/><circle cx="18" cy="13.500" r=".9"/></svg>';
-const UNAV=[['boosters','Boosters'],['collection','Collection'],['marche','Marché'],['defis','Défis'],['minijeux','Mini-jeux']];
+UIC.boutique='<svg viewBox="0 0 24 24"><path d="M5 8h14l-1.2 11.2a2 2 0 0 1-2 1.8H8.2a2 2 0 0 1-2-1.8z"/><path d="M9 10V6.5a3 3 0 0 1 6 0V10"/></svg>';
+UIC.jouer=UIC.minijeux;
+const UNAV=[['boosters','Boosters'],['collection','Collection'],['marche','Marché'],['defis','Jouer'],['boutique','Boutique']];
 const todayStr=()=>{const o=parisParts();return o.year+'-'+String(o.month).padStart(2,'0')+'-'+String(o.day).padStart(2,'0')};
 const priceOf=z=>(SHP.find(x=>x[0]===z)||[0,0])[1];
 const BT=()=>window.S1?S1.total():S.b;
 const FT=()=>F.filter(()=>1).length;
 const pctF=w=>w.toFixed(1).replace('.',',')+' %';
 function uiBuild(){
-  const nav=UNAV.map(([k,n])=>`<a href="#${k}" data-pg="${k}">${UIC[k]}<span>${n}</span></a>`).join('');
+  const nav=UNAV.map(([k,n])=>`<a href="#${k}" data-pg="${k}">${k==='defis'?UIC.jouer:UIC[k]}<span>${n}</span></a>`).join('');
   $('unav').innerHTML=nav;$('ubar').innerHTML=nav;
   $('u-uni').innerHTML='<option value="">Univers ▾</option>'+UORD.map(z=>`<option value="${z}">${THEMES[z]}</option>`).join('');
 }
@@ -1883,7 +1918,9 @@ function renderUI(){
   $('u-pv').textContent=S.p;$('u-bv').textContent=S.b;$('u-name').textContent=titleOf(v.L);$('u-lv').textContent=v.L;
   $('u-xp').style.width=Math.round(v.into/v.need*100)+'%';
   {const n=achState().filter(x=>x.ok&&!x.got).length,a=$('uprof');if(a){let d=a.querySelector('.pf-dot');if(n){if(!d){d=document.createElement('b');d.className='pf-dot';a.appendChild(d)}d.textContent=n;a.setAttribute('aria-label','Profil · '+n+' succès à récupérer')}else{if(d)d.remove();a.setAttribute('aria-label','Profil')}}}
-  document.querySelectorAll('#unav a,#ubar a').forEach(a=>a.classList.toggle('on',a.dataset.pg===pg));
+  document.querySelectorAll('#unav a,#ubar a').forEach(a=>a.classList.toggle('on',a.dataset.pg===(pg==='minijeux'?'defis':pg)));
+  {let n=0;try{const q=Q();QS.forEach(([k,t,m])=>{if((q[k]||0)>=m&&!q.c[k])n++})}catch(_){}try{if(S.wh!==todayStr())n++}catch(_){}
+   document.querySelectorAll('#unav a[data-pg=defis],#ubar a[data-pg=defis]').forEach(a=>{let d=a.querySelector('.nv-dot');if(n){if(!d){d=document.createElement('b');d.className='nv-dot';a.appendChild(d)}d.textContent=n}else if(d)d.remove()})}
   if(pg==='boosters')renderUBoosters();
   if(pg==='profil')renderUProfil();
   if(pg==='collection')renderColl();
@@ -2001,9 +2038,7 @@ function renderUBoosters(){
   $('u-daily').disabled=done;$('u-dlytxt').textContent=done?'Booster du jour déjà ouvert':'Ouvrir le booster gratuit';
   uiTick();
   $('u-side').innerHTML=`<div class="sd-top"><span class="sd-img" style="background-image:url(pack-${th}.webp)"></span><div><div class="sd-n" role="heading" aria-level="3">${THEMES[th]}</div><p class="sd-d">${set.d||''}</p></div></div>
-   <div class="sd-hr"></div><div class="sd-h">Chances d'obtention, carte par carte</div>
-   <table class="sd-sl"><thead><tr><th></th>${['C','R','E','L'].map(r=>`<th style="color:${GEM[r]}">${RAR[r][0]}</th>`).join('')}</tr></thead><tbody>${SLOTS.map((w,i)=>`<tr${i===4?' class="hit"':''}><th>${i+1}${i?'e':'re'}</th>${w.map(x=>`<td>${x?pctF(x):'–'}</td>`).join('')}</tr>`).join('')}</tbody></table>
-   <p class="sd-note">Les cartes se révèlent dans l'ordre : la 5e est toujours une Rare ou mieux, et c'est toujours la meilleure du booster. Si elle est Épique ou Légendaire, la 4e est au moins Rare. 5 cartes par booster, au moins 3 de cet univers. Une carte sur 30 sort en version nacrée. Certaines cartes ne se débloquent qu'à partir d'un certain niveau.</p>
+   <div class="sd-hr"></div><div class="sd-odds"><span><b>5e carte : Rare ou mieux</b> · 5 cartes, au moins 3 de cet univers</span><a href="#boutique" data-goinfo="1">Voir les chances ⓘ</a></div>
    <button class="gold big" id="u-open" ${BT()<1?'disabled':''}><svg viewBox="0 0 24 24"><rect x="5" y="5" width="11" height="15" rx="2" transform="rotate(-8 10 12)"/><rect x="9" y="4" width="11" height="15" rx="2" transform="rotate(6 14 11)"/></svg>${S.b<1?'Stock vide':'Ouvrir · '+S.b+' en stock'}</button>
    <button class="ghostb" data-pack="${th}"><i class="pearl"></i>Acheter · ${priceOf(th)}</button>`;
   $('u-last').innerHTML=S.recent.map(([i,n])=>cardHTML(F[i],{force:1,nac:n})).join('');
