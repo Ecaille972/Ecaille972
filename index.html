@@ -1293,6 +1293,9 @@ body[data-pg="defis"] .jw-sw a[data-jw="defis"],body[data-pg="minijeux"] .jw-sw 
 .inf p{margin:6px 0 14px;opacity:.85;font-size:14px;line-height:1.5}
 .inf table{margin-bottom:8px}
 </style>
+<style id="ordre-css">
+@media (min-width:700px){.sh-packs{grid-template-columns:repeat(3,minmax(0,1fr))!important;max-width:880px;margin-left:auto;margin-right:auto}}
+</style>
 </head>
 <body>
 <script>if(!/[?&]old(&|=|$)/.test(location.search))document.body.dataset.ui="new"</script>
@@ -1480,7 +1483,7 @@ function Q(){const d=todayStr();if(!S.q||S.q.day!==d)S.q={day:d,o:0,r:0,n:0,s:0,
  [['o','Ouvre 5 boosters',5,50,0],['n','Découvre 8 nouvelles cartes',8,70,0],['d','Obtiens 4 doublons',4,40,0],['r','Obtiens 2 cartes Rares ou mieux',2,0,1]]
 ];
 QS=WEEK[0];
-const SHP=[['douce',180],['large',180],['requins',180],['abysses',180],['recif',180],['crust',180]],OFF=[[3,0,540,103,1090,169],[5,90,900,411,1090,184],[10,270,1530,739,1090,159]];
+const SHP=[['large',180],['douce',180],['recif',180],['requins',180],['crust',180],['abysses',180]],OFF=[[3,0,540,103,1090,169],[5,90,900,411,1090,184],[10,270,1530,739,1090,159]];
 const ROWS=[538,661,784,907];
 function untilReset(){const n=new Date(),e=new Date(n);e.setHours(24,0,0,0);const m=Math.floor((e-n)/60000);return Math.floor(m/60)+' h '+String(m%60).padStart(2,'0')}
 function renderDefis(){if(NEWUI())return renderUDefis();const q=Q();let claimed=0;
@@ -1898,7 +1901,7 @@ function route(){
 
 /* ---------- Nouveau shell (refonte graphique) ---------- */
 const NEWUI=()=>document.body.dataset.ui==='new';
-const UORD=['douce','large','recif','abysses','requins','crust'];
+const UORD=['large','douce','recif','requins','crust','abysses']; // ordre de déblocage : niv. 1, 1, 1, 25, 40, 50
 const UIC={
  boosters:'<svg viewBox="0 0 24 24"><path d="M12 3l8 4.500v9L12 21l-8-4.500v-9z"/><path d="M12 12l8-4.500M12 12L4 7.500M12 12v9"/></svg>',
  collection:'<svg viewBox="0 0 24 24"><rect x="5" y="4" width="11" height="15" rx="2"/><path d="M9 21h8a2 2 0 0 0 2-2V8"/></svg>',
