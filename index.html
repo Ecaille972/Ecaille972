@@ -1278,7 +1278,8 @@ body:not(.dev) #gift,body:not(.dev) #unlock,body:not(.dev) #reset,body:not(.dev)
 #unav .nv-dot{top:-7px;right:-9px}
 .nv-dot{position:absolute;top:2px;right:6px;min-width:17px;height:17px;padding:0 4px;border-radius:9px;background:#ff4d6d;color:#fff;font:800 10px/17px system-ui,sans-serif;text-align:center;box-shadow:0 0 0 2px #0b1220}
 .jw-sw{display:flex;gap:4px;width:max-content;max-width:100%;margin:14px auto 4px;padding:4px;border-radius:999px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12)}
-.jw-sw a{min-height:40px;display:flex;align-items:center;padding:0 22px;border-radius:999px;color:#cfe3ff;font:800 14px system-ui,sans-serif;text-decoration:none}
+.jw-n{display:inline-grid;place-items:center;min-width:19px;height:19px;margin-left:7px;padding:0 5px;border-radius:10px;background:#ff4d6d;color:#fff;font:800 11px/1 system-ui,sans-serif}
+.jw-sw a{gap:0;min-height:40px;display:flex;align-items:center;padding:0 22px;border-radius:999px;color:#cfe3ff;font:800 14px system-ui,sans-serif;text-decoration:none}
 body[data-pg="defis"] .jw-sw a[data-jw="defis"],body[data-pg="minijeux"] .jw-sw a[data-jw="minijeux"]{background:#ffc61a;color:#111}
 .sd-odds{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 14px;padding:12px 2px;font-size:13px;line-height:1.4}
 .sd-odds a{color:#7fbaff;font-weight:700;text-decoration:underline;white-space:nowrap}
@@ -1580,6 +1581,11 @@ document.addEventListener('click',e=>{
  if(ecoOn()){const d=Qs[+k];ecoCall('eco_claim',{p_kind:'w',p_key:k},true).then(r=>{if(r.err)return toast(r.err);renderAll();toast(k==='bonus'?'+'+WBON+' boosters !':(d&&d[4]?'+2 boosters !':'+'+(d?d[3]:0)+' perles !'))});return}
  if(k==='bonus'){if(!w.c.bonus&&Qs.every((x,i)=>w.c[i])){w.c.bonus=1;S.b+=WBON;save();renderAll();toast('+'+WBON+' boosters !')}return}
  const d=Qs[+k];if(d&&!w.c[k]&&(w[d[0]]||0)>=d[2]){w.c[k]=1;addXP(XPR.defi*2);if(d[4]){S.b+=2}else S.p+=d[3];save();renderAll();toast(d[4]?'+2 boosters !':'+'+d[3]+' perles !')}});
+function jouerCounts(){const r={q:0,w:0,mj:0};
+ try{const q=Q();let got=0;QS.forEach(([k,t,m])=>{if(q.c[k])got++;else if((q[k]||0)>=m)r.q++});if(got===QS.length&&!q.c.bonus)r.q++}catch(_){}
+ try{const w=WK(),L=weekQs();let got=0;L.forEach(([k,t,m],i)=>{if(w.c[i])got++;else if((w[k]||0)>=m)r.w++});if(got===L.length&&!w.c.bonus)r.w++}catch(_){}
+ try{if(S.wh!==todayStr())r.mj++}catch(_){}
+ return r}
 function renderUDefis(){if(DT==="s")DT="q";if(DT==="w")return renderWeekly();const q=Q();let claimed=0,h='';
  QS.forEach(([k,t,n,p,bo],i)=>{const v=Math.min(q[k]||0,n),ok=v>=n,got=q.c[k];if(got)claimed++;
   const rw=(bo?'<span>+1 booster</span>':'<i class="pearl"></i><span>+'+p+' perles</span>')+'<span>· +'+XPR.defi+' XP</span>';
@@ -1919,8 +1925,12 @@ function renderUI(){
   $('u-xp').style.width=Math.round(v.into/v.need*100)+'%';
   {const n=achState().filter(x=>x.ok&&!x.got).length,a=$('uprof');if(a){let d=a.querySelector('.pf-dot');if(n){if(!d){d=document.createElement('b');d.className='pf-dot';a.appendChild(d)}d.textContent=n;a.setAttribute('aria-label','Profil · '+n+' succès à récupérer')}else{if(d)d.remove();a.setAttribute('aria-label','Profil')}}}
   document.querySelectorAll('#unav a,#ubar a').forEach(a=>a.classList.toggle('on',a.dataset.pg===(pg==='minijeux'?'defis':pg)));
-  {let n=0;try{const q=Q();QS.forEach(([k,t,m])=>{if((q[k]||0)>=m&&!q.c[k])n++})}catch(_){}try{if(S.wh!==todayStr())n++}catch(_){}
-   document.querySelectorAll('#unav a[data-pg=defis],#ubar a[data-pg=defis]').forEach(a=>{let d=a.querySelector('.nv-dot');if(n){if(!d){d=document.createElement('b');d.className='nv-dot';a.appendChild(d)}d.textContent=n}else if(d)d.remove()})}
+  {const c=jouerCounts(),dot=(a,n,cl)=>{let d=a.querySelector('.'+cl);if(n){if(!d){d=document.createElement('b');d.className=cl;a.appendChild(d)}d.textContent=n}else if(d)d.remove()};
+   document.querySelectorAll('#unav a[data-pg=defis],#ubar a[data-pg=defis]').forEach(a=>dot(a,c.q+c.w+c.mj,'nv-dot'));
+   document.querySelectorAll('.jw-sw a[data-jw=defis]').forEach(a=>dot(a,c.q+c.w,'jw-n'));
+   document.querySelectorAll('.jw-sw a[data-jw=minijeux]').forEach(a=>dot(a,c.mj,'jw-n'));
+   document.querySelectorAll('#u-defis [data-dt=q]').forEach(a=>dot(a,c.q,'jw-n'));
+   document.querySelectorAll('#u-defis [data-dt=w]').forEach(a=>dot(a,c.w,'jw-n'))}
   if(pg==='boosters')renderUBoosters();
   if(pg==='profil')renderUProfil();
   if(pg==='collection')renderColl();
