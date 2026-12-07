@@ -138,7 +138,7 @@ var RPC={
     albums(d,lv);
     return ext(SAVE(d),{cards:cards,bonus:bonus,lvfrom:lvfrom})},
   eco_buy:function(a){var d=cur(),p=N(d,'p');
-    if(a.p_kind==='pack'){if(SETS.indexOf(a.p_key)<0)return fail('not_found');if(p<PACK_PRICE)return fail('not_enough_pearls');d.p=p-PACK_PRICE;d.bs=d.bs||{};d.bs[a.p_key]=N(d.bs,a.p_key)+1}
+    if(a.p_kind==='pack'){if(SETS.indexOf(a.p_key)<0)return fail('not_found');if(unl(norm(clone(d))).indexOf(a.p_key)<0)return fail('locked');if(p<PACK_PRICE)return fail('not_enough_pearls');d.p=p-PACK_PRICE;d.bs=d.bs||{};d.bs[a.p_key]=N(d.bs,a.p_key)+1}
     else if(a.p_kind==='offer'){var o=OFFERS[parseInt(a.p_key,10)];if(!o)return fail('not_found');if(p<o.price)return fail('not_enough_pearls');d.p=p-o.price+o.bonus;d.b=N(d,'b')+o.boosters}
     else return fail('not_found');return SAVE(d)},
   eco_sell:function(a){var d=cur(),ids=a.p_ids||[],n=0,v=0;if(!ids.length||ids.length>200)return fail('invalid_card');
