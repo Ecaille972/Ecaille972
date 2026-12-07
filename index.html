@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="fr">
-<head><script>/*IMGV*/window.__V='20261128-223000';window.S1_ON=true;</script>
+<head><script>/*IMGV*/window.__V='20261207-110000';window.S1_ON=true;</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>Écaille</title><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="apple-touch-icon.png"><meta name="theme-color" content="#01091a"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Écaille"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -1550,9 +1550,10 @@ function renderShop(){if(NEWUI())return renderUShop();let h='';
  [132,323,512,701,891].forEach(x=>{h+=`<button class="spb pay" data-soon="1" style="left:${x-80}px;top:1405px;width:160px;height:46px" aria-label="Acheter des perles"></button>`});
  [[292,226],[526,222],[756,226]].forEach(([x,w])=>{h+=`<button class="spb pay" data-soon="1" style="left:${x}px;top:305px;width:${w}px;height:66px;opacity:0" aria-label="Bientôt"></button>`});
  $('shop').innerHTML=h}
+const shopLock=z=>{try{return window.S1&&S1.unl&&!S1.unl().includes(z)?(S1.need?S1.need(z):1):0}catch(_){return 0}};
 function renderUShop(){
  pHero('ub-hero','BOUTIQUE<i>·</i><span style="color:#fff">PERLES</span>','La boutique','Échange tes perles contre des boosters et complète ta collection plus vite.',[[PEARL+S.p,'perles'],[S.b,'boosters en stock']],pFan(['large','abysses','requins'].map(z=>`<span class="pkf" style="background-image:url(pack-${z}.webp)"></span>`),'pks'));
- let h=`<div class="sh-h" role="heading" aria-level="3">Boosters à l'unité</div><div class="sh-packs">`+SHP.map(([z,p])=>`<div class="sh-c"><span class="im" style="background-image:url(pack-${z}.webp)"></span><b>${THEMES[z]}</b><button class="gold${S.p>=p?'':' cant'}" data-pack="${z}" aria-label="Acheter le booster ${THEMES[z]} pour ${p} perles"><i class="pearl"></i>${p}</button></div>`).join('')+`</div>`;
+ let h=`<div class="sh-h" role="heading" aria-level="3">Boosters à l'unité</div><div class="sh-packs">`+SHP.map(([z,p])=>`<div class="sh-c"><span class="im" style="background-image:url(pack-${z}.webp)"></span><b>${THEMES[z]}</b>${shopLock(z)?`<button class="ghostb" disabled aria-label="${THEMES[z]} : débloqué au niveau ${shopLock(z)}">🔒 Niveau ${shopLock(z)}</button>`:`<button class="gold${S.p>=p?'':' cant'}" data-pack="${z}" aria-label="Acheter le booster ${THEMES[z]} pour ${p} perles"><i class="pearl"></i>${p}</button>`}</div>`).join('')+`</div>`;
  h+=`<div class="sh-h" role="heading" aria-level="3">Offres groupées</div><div class="sh-offers">`+OFF.map(([n,g,p],i)=>`<div class="sh-o${i===1?' pop':''}">${i===1?'<span class="tg">POPULAIRE</span>':''}<div class="n">${n}<small>boosters</small></div><div class="bo">${g?'+'+g+' perles offertes':''}</div><button class="gold${S.p>=p?'':' cant'}" data-offer="${i}" aria-label="Offre ${n} boosters pour ${p} perles"><i class="pearl"></i>${p}</button></div>`).join('')+`</div>`;
  h+=`<div class="sh-h" role="heading" aria-level="3">Perles</div><div class="sh-pay"><span>L'achat de perles n'est pas encore disponible.</span><button class="ghostb" data-soon="1">Acheter des perles</button></div>`;
  $('ub-body').innerHTML=h}
@@ -1975,7 +1976,7 @@ function renderUBoosters(){
    ${ODDS.map(([r,w])=>`<div class="sd-r"><i class="dm" style="--c:${GEM[r]}"></i><span>${RAR[r][0]}</span><b>${pctF(w)}</b></div>`).join('')}
    <p class="sd-note">5 cartes par booster, au moins 3 de cet univers. Une carte sur 30 sort en version nacrée. Certaines cartes ne se débloquent qu'à partir d'un certain niveau.</p>
    <button class="gold big" id="u-open" ${BT()<1?'disabled':''}><svg viewBox="0 0 24 24"><rect x="5" y="5" width="11" height="15" rx="2" transform="rotate(-8 10 12)"/><rect x="9" y="4" width="11" height="15" rx="2" transform="rotate(6 14 11)"/></svg>${S.b<1?'Stock vide':'Ouvrir · '+S.b+' en stock'}</button>
-   <button class="ghostb" data-pack="${th}"><i class="pearl"></i>Acheter · ${priceOf(th)}</button>`;
+   ${shopLock(th)?`<button class="ghostb" disabled>🔒 Achat possible au niveau ${shopLock(th)}</button>`:`<button class="ghostb" data-pack="${th}"><i class="pearl"></i>Acheter · ${priceOf(th)}</button>`}`;
   $('u-last').innerHTML=S.recent.map(([i,n])=>cardHTML(F[i],{force:1,nac:n})).join('');
   $('u-last-empty').hidden=S.recent.length>0;
 }
@@ -2097,7 +2098,7 @@ window.__cloudPush=cloudPush;
 function schedCloud(){if(!CS.on)return;clearTimeout(CS.t);CS.t=setTimeout(()=>cloudPush(),1500)}
 /* ---- Économie gérée par le serveur ---- */
 const ECO_P=['p','b','col','nac','xp','lvR','alb','ach','opened','last','rg','daily','born','q','mg','wh','pzd','lg','bs','s1'];
-const ECOERR={no_booster:'Aucun booster disponible.',not_enough_pearls:'Pas assez de perles.',not_ready:'Pas encore terminé.',already_claimed:'Déjà récupéré.',not_a_duplicate:'Aucun doublon à vendre.',not_found:'Introuvable.',invalid_card:'Carte invalide.',no_save:'Partie introuvable, recharge la page.',not_authenticated:'Session expirée, reconnecte-toi.',invalid:'Partie non comptée.'};
+const ECOERR={locked:'Ce territoire n’est pas encore débloqué.',no_booster:'Aucun booster disponible.',not_enough_pearls:'Pas assez de perles.',not_ready:'Pas encore terminé.',already_claimed:'Déjà récupéré.',not_a_duplicate:'Aucun doublon à vendre.',not_found:'Introuvable.',invalid_card:'Carte invalide.',no_save:'Partie introuvable, recharge la page.',not_authenticated:'Session expirée, reconnecte-toi.',invalid:'Partie non comptée.'};
 const ecoOn=()=>cloudReady()&&CS.on&&!window.MK_DEMO;
 function ecoMerge(d,rev){if(!d)return;
   ECO_P.forEach(k=>{if(d[k]===undefined)delete S[k];else S[k]=d[k]});
@@ -2333,6 +2334,7 @@ document.addEventListener('click',e=>{
   if(t.id==='prof-x'){$('profp').hidden=true;return}
   if(t.id==='bplus'||t.id==='pplus'){location.hash='#boutique';return}
   if(t.classList.contains('soon')||t.dataset.soon)return toast('Bientôt disponible');
+  if(t.dataset.pack&&shopLock(t.dataset.pack))return toast('Ce territoire se débloque au niveau '+shopLock(t.dataset.pack)+'.');
   if(t.dataset.pack&&ecoOn()){const it=SHP.find(x=>x[0]===t.dataset.pack);if(!it)return;if(S.p<it[1])return toast('Pas assez de perles');ecoCall('eco_buy',{p_kind:'pack',p_key:it[0]}).then(r=>{if(r.err)return toast(r.err);S.theme=it[0];save();renderAll();toast('+1 booster '+THEMES[it[0]])});return}
   if(t.dataset.pack){const it=SHP.find(x=>x[0]===t.dataset.pack);if(it&&S.p>=it[1]){S.p-=it[1];S.b++;S.theme=it[0];save();renderAll();toast('+1 booster '+THEMES[it[0]])}else toast('Pas assez de perles');return}
   if(t.dataset.offer&&ecoOn()){const it=OFF[+t.dataset.offer];if(!it)return;if(S.p<it[2])return toast('Pas assez de perles');ecoCall('eco_buy',{p_kind:'offer',p_key:String(+t.dataset.offer)}).then(r=>{if(r.err)return toast(r.err);renderAll();toast('+'+it[0]+' boosters'+(it[1]?' et '+it[1]+' perles':'')+' !')});return}

@@ -30,6 +30,7 @@ function norm(){}
 /* ---------- Branchements dans le jeu ---------- */
 window.S1={
   unl,
+  need(z){const t=T(z);return t?t.lv:1},
   canOpen(){const th=S.theme||'large';if(isUn(th)&&stock(th)>0)return true;const z=unl().find(x=>stock(x)>0);if(z){S.theme=z;return true}return false},
   take(){},total,add(){}};
 const _ra=renderAll;renderAll=function(){_ra();deco()};
