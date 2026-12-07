@@ -1296,6 +1296,12 @@ body[data-pg="defis"] .jw-sw a[data-jw="defis"],body[data-pg="minijeux"] .jw-sw 
 <style id="ordre-css">
 @media (min-width:700px){.sh-packs{grid-template-columns:repeat(3,minmax(0,1fr))!important;max-width:880px;margin-left:auto;margin-right:auto}}
 </style>
+<style id="grise-css">
+.sh-c .im{position:relative}
+.sh-c.sh-lk .im{filter:none}
+.sh-c.sh-lk .im::before{content:"";position:absolute;inset:0;background:inherit;background-size:inherit;background-repeat:inherit;background-position:inherit;filter:grayscale(.75) brightness(.55)}
+.sh-c .s1l{position:absolute;left:50%;top:38%;transform:translate(-50%,-50%);z-index:1;background:rgba(5,7,13,.86);border:1px solid rgba(255,255,255,.25);color:#fff;border-radius:10px;padding:4px 8px;font-size:11.5px;font-weight:700;white-space:nowrap}
+</style>
 </head>
 <body>
 <script>if(!/[?&]old(&|=|$)/.test(location.search))document.body.dataset.ui="new"</script>
@@ -1610,7 +1616,7 @@ function renderShop(){if(NEWUI())return renderUShop();let h='';
 const shopLock=z=>{try{return window.S1&&S1.unl&&!S1.unl().includes(z)?(S1.need?S1.need(z):1):0}catch(_){return 0}};
 function renderUShop(){
  pHero('ub-hero','BOUTIQUE<i>·</i><span style="color:#fff">PERLES</span>','La boutique','Échange tes perles contre des boosters et complète ta collection plus vite.',[[PEARL+S.p,'perles'],[S.b,'boosters en stock']],pFan(['large','abysses','requins'].map(z=>`<span class="pkf" style="background-image:url(pack-${z}.webp)"></span>`),'pks'));
- let h=`<div class="sh-h" role="heading" aria-level="3">Boosters à l'unité</div><div class="sh-packs">`+SHP.map(([z,p])=>`<div class="sh-c"><span class="im" style="background-image:url(pack-${z}.webp)"></span><b>${THEMES[z]}</b>${shopLock(z)?`<button class="ghostb" disabled aria-label="${THEMES[z]} : débloqué au niveau ${shopLock(z)}">🔒 Niveau ${shopLock(z)}</button>`:`<button class="gold${S.p>=p?'':' cant'}" data-pack="${z}" aria-label="Acheter le booster ${THEMES[z]} pour ${p} perles"><i class="pearl"></i>${p}</button>`}</div>`).join('')+`</div>`;
+ let h=`<div class="sh-h" role="heading" aria-level="3">Boosters à l'unité</div><div class="sh-packs">`+SHP.map(([z,p])=>`<div class="sh-c${shopLock(z)?' sh-lk':''}"><span class="im" style="background-image:url(pack-${z}.webp)">${shopLock(z)?`<span class="s1l">🔒 Niv. ${shopLock(z)}</span>`:''}</span><b>${THEMES[z]}</b>${shopLock(z)?`<button class="ghostb" disabled aria-label="${THEMES[z]} : débloqué au niveau ${shopLock(z)}">🔒 Niveau ${shopLock(z)}</button>`:`<button class="gold${S.p>=p?'':' cant'}" data-pack="${z}" aria-label="Acheter le booster ${THEMES[z]} pour ${p} perles"><i class="pearl"></i>${p}</button>`}</div>`).join('')+`</div>`;
  h+=`<div class="sh-h" role="heading" aria-level="3">Offres groupées</div><div class="sh-offers">`+OFF.map(([n,g,p],i)=>`<div class="sh-o${i===1?' pop':''}">${i===1?'<span class="tg">POPULAIRE</span>':''}<div class="n">${n}<small>boosters</small></div><div class="bo">${g?'+'+g+' perles offertes':''}</div><button class="gold${S.p>=p?'':' cant'}" data-offer="${i}" aria-label="Offre ${n} boosters pour ${p} perles"><i class="pearl"></i>${p}</button></div>`).join('')+`</div>`;
  h+=`<div class="sh-h" role="heading" aria-level="3">Perles</div><div class="sh-pay"><span>L'achat de perles n'est pas encore disponible.</span><button class="ghostb" data-soon="1">Acheter des perles</button></div>`;
  h+=infoHTML();
